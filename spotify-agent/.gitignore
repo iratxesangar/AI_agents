@@ -3,3 +3,5 @@ state/
 traces/
 *.local.json
 __pycache__/
+snapshots/
+lab/public/spotify-agent-starter.zip
