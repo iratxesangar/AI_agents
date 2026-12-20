@@ -17,6 +17,28 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover -s tests -v
         working-directory: spotify-agent
+      - run: python -m unittest discover -s lab/starter/spotify-agent -v
+        working-directory: spotify-agent
+
+  spotify_lab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: spotify-agent/lab/package-lock.json
+      - run: npm run install:ci
+        working-directory: spotify-agent/lab
+      - run: npm run check
+        working-directory: spotify-agent/lab
+      - run: npm run typecheck
+        working-directory: spotify-agent/lab
+      - run: python scripts/package-spotify-kit.py
+        working-directory: spotify-agent/lab
+      - run: npm run build
+        working-directory: spotify-agent/lab
 
   test:
     runs-on: ubuntu-latest

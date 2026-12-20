@@ -7,7 +7,7 @@ Portfolio y laboratorio de proyectos de agentes IA y automatización. Cada proye
 | RevisaViajes | [revisaviajes/](revisaviajes/) | Prototipo documental con motor offline y revisión opcional mediante API |
 | Radar Data & AI | [radar-data-ai/](radar-data-ai/) | Copia del código del Site privado; herramientas MCP e historial persistente |
 | Data Quality Triage Agent | [data-quality-triage-agent/](data-quality-triage-agent/) | Triaje seguro e investigador documental local con citas verificables |
-| Spotify Agent | [spotify-agent/](spotify-agent/) | Contrato del agente musical y recuperación de errores probada sin credenciales; adaptador en vivo pendiente |
+| Spotify Agent | [spotify-agent/](spotify-agent/) | Laboratorio guiado, recomendadores TypeScript/Python, plantillas de playlists y recuperación de errores; conexión autónoma pendiente |
 
 La integración no despliega servicios ni mueve bases de datos o tareas programadas. Consulta [MIGRATION.md](MIGRATION.md) para conocer repositorios, ramas y commits de origen. El historial anterior de los proyectos importados se conserva en sus repositorios originales.
 
