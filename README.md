@@ -7,6 +7,7 @@ Portfolio y laboratorio de proyectos de agentes IA y automatización. Cada proye
 | RevisaViajes | [revisaviajes/](revisaviajes/) | Prototipo documental con motor offline y revisión opcional mediante API |
 | Radar Data & AI | [radar-data-ai/](radar-data-ai/) | Copia del código del Site privado; herramientas MCP e historial persistente |
 | Data Quality Triage Agent | [data-quality-triage-agent/](data-quality-triage-agent/) | Triaje seguro e investigador documental local con citas verificables |
+| Spotify Agent | [spotify-agent/](spotify-agent/) | Laboratorio guiado, recomendadores TypeScript/Python, plantillas de playlists y recuperación de errores; conexión autónoma pendiente |
 
 La integración no despliega servicios ni mueve bases de datos o tareas programadas. Consulta [MIGRATION.md](MIGRATION.md) para conocer repositorios, ramas y commits de origen. El historial anterior de los proyectos importados se conserva en sus repositorios originales.
 
@@ -16,10 +17,12 @@ La integración no despliega servicios ni mueve bases de datos o tareas programa
 (cd revisaviajes && python -m unittest discover -s tests)
 (cd radar-data-ai && npm run build && npm run validate)
 (cd data-quality-triage-agent && python -m pip install -r requirements-dev.txt && python -m pytest -q && python -m evals.run_evals && python -m evals.run_investigation_evals)
+(cd spotify-agent && python -m unittest discover -s tests -v)
 ```
 
 GitHub Actions mantiene las pruebas de RevisaViajes, valida el artefacto de
-Radar y ejecuta las suites locales del agente de calidad de datos.
+Radar y ejecuta las suites locales del agente de calidad de datos y de
+recuperación de Spotify.
 
 ## RevisaViajes: instrucciones de uso
 
@@ -64,7 +67,7 @@ Sustituye TU_MODELO por un modelo disponible compatible con Responses y Structur
 
 ## Trabajo con Git
 
-`main` mantiene la versión de referencia. Para cada mejora, crea una rama y abre un pull request. GitHub Actions ejecuta las pruebas locales en Python 3.11 y 3.12, sin claves ni llamadas al modelo.
+Para cada mejora, crea una rama desde `development` y abre un pull request con destino a `development`. La promoción a `production` se realiza por separado; no integrar cambios directamente en `main`. GitHub Actions ejecuta las pruebas locales en Python 3.11 y 3.12, sin claves ni llamadas al modelo.
 
 Los documentos privados se guardan en `inputs/` o `private/`, excluidos de Git. Guarda cualquier informe en `revision_.../`, también excluido. No publiques claves, datos personales o confirmaciones reales. `.gitignore` no elimina archivos que ya estén versionados.
 
