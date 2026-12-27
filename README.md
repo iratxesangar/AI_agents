@@ -11,6 +11,10 @@ Portfolio y laboratorio de proyectos de agentes IA y automatización. Cada proye
 
 La integración no despliega servicios ni mueve bases de datos o tareas programadas. Consulta [MIGRATION.md](MIGRATION.md) para conocer repositorios, ramas y commits de origen. El historial anterior de los proyectos importados se conserva en sus repositorios originales.
 
+## Crear un agente nuevo
+
+Parte de la [plantilla](docs/plantilla-agente/README.md) y sigue la [guía para crear agentes](docs/guia-agentes.md), que recoge los criterios de diseño, evidencia, evaluación y privacidad e incluye la lista de comprobación previa al pull request. Las sesiones de Claude Code leen las reglas obligatorias desde [CLAUDE.md](CLAUDE.md).
+
 ## Validación por proyecto
 
 ```bash
