@@ -85,8 +85,10 @@ escritura; el resumen final necesita además la verificación posterior de conte
 
 El laboratorio y el kit son código recuperado y ejecutable para desarrollo. El
 ranking determinista no interpreta el contexto libre mediante un LLM: devuelve
-`contextApplied: false`. El acceso del kit se prueba en CI con un Spotify simulado
-(`collect.py --setup` y `--check`); no se ha validado con una cuenta real.
+`contextApplied: false`. El acceso del kit se prueba en CI con un Spotify simulado.
+El 27/12/2026 `collect.py --setup` y `--check` funcionaron en un Mac con una cuenta real:
+las tres lecturas respondieron. La renovación de la sesión y las capturas siguen sin
+probarse con una cuenta real.
 
 La generación operativa usa las herramientas nativas en ChatGPT y se conserva aquí
 como plantilla. Todavía no hay un proceso autónomo que importe esas herramientas
