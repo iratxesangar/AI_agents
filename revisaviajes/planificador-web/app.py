@@ -4,10 +4,14 @@ import hmac
 import json
 import os
 import secrets
+import ssl
+import sys
+import time
 import webbrowser
+from http.client import HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
@@ -19,63 +23,122 @@ ROOT = Path(__file__).resolve().parent
 SIGNING_KEY = secrets.token_bytes(32)
 FIELDS = ("destino", "fechas", "origen", "viajeros", "presupuesto", "preferencias", "llegada", "salida", "ritmo")
 ACTIONS = {"investigar", "proponer", "ajustar", "servicios"}
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
+ATTEMPTS = 3
+MAX_WAIT = 60
+
+def env_entry(line):
+    key, sep, value = line.strip().removeprefix("export ").partition("=")
+    value = value.strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+        value = value[1:-1]
+    return (key.strip(), value) if sep else ("", "")
 
 def config(name, default=""):
-    if name in os.environ:
+    if os.environ.get(name):
         return os.environ[name]
     path = ROOT / ".env"
     if path.exists():
-        for line in path.read_text(encoding="utf-8").splitlines():
-            key, sep, value = line.partition("=")
-            if sep and key.strip() == name:
-                return value.strip()
+        for line in path.read_text(encoding="utf-8-sig").splitlines():
+            key, value = env_entry(line)
+            if key == name and value:
+                return value
     return default
 
 def signature(sheet, route):
     raw = json.dumps([sheet, route], sort_keys=True, ensure_ascii=False).encode()
     return hmac.new(SIGNING_KEY, raw, hashlib.sha256).hexdigest()
 
-def post(url, payload, headers):
+def retry_delay(exc, body, attempt):
+    """Espera pedida por el proveedor o, si no la indica, una espera corta creciente."""
+    requested = exc.headers.get("Retry-After") if exc.headers else None
+    details = body.get("error", {}).get("details", []) if isinstance(body.get("error"), dict) else []
+    for detail in details:
+        if isinstance(detail, dict) and detail.get("retryDelay"):
+            requested = str(detail["retryDelay"]).removesuffix("s")
+    try:
+        return max(0.0, float(requested))
+    except (TypeError, ValueError):
+        return 3.0 * (attempt + 1)
+
+def error_message(code, raw, provider):
+    if code in (401, 403) or "API_KEY_INVALID" in raw:
+        return (f"{provider} no acepta la clave. Cópiala de nuevo con "
+                "python3 app.py --configurar.")
+    if code == 404 and provider == "Gemini":
+        return f"Gemini no ofrece ese modelo a tu cuenta. Prueba GEMINI_MODEL={DEFAULT_MODEL} en el archivo .env."
+    if code in (432, 433):
+        return "Se han agotado los créditos gratuitos de Tavily o el límite de la clave. Revisa el consumo en app.tavily.com."
+    if code == 429:
+        if "PerDay" in raw:
+            return f"Se ha agotado la cuota gratuita diaria de {provider}. Inténtalo mañana."
+        return f"{provider} ha limitado las consultas. Espera unos minutos e inténtalo de nuevo."
+    if code >= 500:
+        return f"{provider} no está disponible en este momento (error {code}). Inténtalo más tarde."
+    return f"{provider} rechazó la consulta con error {code}."
+
+def post(url, payload, headers, provider, timeout=45):
     req = Request(url, json.dumps(payload).encode(), {
         "Content-Type": "application/json", **headers,
     })
-    try:
-        with urlopen(req, timeout=45) as response:
-            return json.load(response)
-    except HTTPError as exc:
-        if exc.code == 429:
-            raise ValueError("El proveedor ha limitado las consultas. Inténtalo más tarde.") from None
-        raise ValueError(f"El proveedor respondió con error {exc.code}. Revisa la clave y el modelo.") from None
-    except (URLError, TimeoutError):
-        raise ValueError("No se pudo conectar con el proveedor.") from None
+    for attempt in range(ATTEMPTS):
+        last = attempt == ATTEMPTS - 1
+        try:
+            with urlopen(req, timeout=timeout) as response:
+                return json.load(response)
+        except HTTPError as exc:
+            raw = exc.read().decode("utf-8", "replace")
+            try:
+                body = json.loads(raw)
+            except json.JSONDecodeError:
+                body = {}
+            delay = retry_delay(exc, body if isinstance(body, dict) else {}, attempt)
+            temporary = exc.code in (500, 502, 503, 504) or exc.code == 429 and "PerDay" not in raw
+            if last or not temporary or delay > MAX_WAIT:
+                raise ValueError(error_message(exc.code, raw, provider)) from None
+            time.sleep(delay)
+        except json.JSONDecodeError:
+            raise ValueError(f"{provider} devolvió una respuesta ilegible. Inténtalo de nuevo.") from None
+        except TimeoutError:
+            raise ValueError(f"{provider} ha tardado demasiado en responder. Inténtalo de nuevo.") from None
+        except (OSError, HTTPException) as exc:
+            if isinstance(getattr(exc, "reason", exc), ssl.SSLCertVerificationError):
+                raise ValueError("Python no puede verificar los certificados de seguridad de este equipo. Si instalaste "
+                                 "Python desde python.org, ejecuta «Install Certificates.command» en su carpeta.") from None
+            if last:
+                raise ValueError(f"No se pudo conectar con {provider}. Revisa tu conexión a internet.") from None
+            time.sleep(attempt + 1)
 
-def search(query):
+def search(query, domains=()):
     response = post("https://api.tavily.com/search", {
         "query": query[:390], "search_depth": "basic", "max_results": 5,
-    }, {"Authorization": "Bearer " + config("TAVILY_API_KEY")})
+        "include_published_date": True, **({"include_domains": list(domains)} if domains else {}),
+    }, {"Authorization": "Bearer " + config("TAVILY_API_KEY")}, "Tavily")
     sources = []
     for item in response.get("results", []):
         url = item.get("url", "")
         parsed = urlsplit(url)
         if parsed.scheme in ("http", "https") and parsed.hostname:
-            sources.append({"url": url, "title": item.get("title", url),
-                            "excerpt": item.get("content", "")[:1300],
+            sources.append({"url": url, "title": item.get("title") or url,
+                            "excerpt": (item.get("content") or "")[:1300],
                             "published": item.get("published_date") or ""})
     return sources
 
 def gemini(instructions, payload, structured=False):
-    model = config("GEMINI_MODEL", "gemini-3.1-flash-lite")
+    model = config("GEMINI_MODEL", DEFAULT_MODEL)
     if not model or not all(c.isascii() and (c.isalnum() or c in "-_.") for c in model):
         raise ValueError("GEMINI_MODEL no es válido.")
     result = post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent", {
         "systemInstruction": {"parts": [{"text": instructions}]},
         "contents": [{"parts": [{"text": json.dumps(payload, ensure_ascii=False)}]}],
         "generationConfig": {
-            "maxOutputTokens": 8500 if structured else 2800,
+            "maxOutputTokens": 32000 if structured else 2800,
             **({"responseMimeType": "application/json"} if structured else {}),
         },
-    }, {"x-goog-api-key": config("GEMINI_API_KEY")})
+    }, {"x-goog-api-key": config("GEMINI_API_KEY")}, "Gemini", timeout=180)
     candidates = result.get("candidates", [])
+    if candidates and candidates[0].get("finishReason") == "MAX_TOKENS":
+        raise ValueError("La respuesta de Gemini es demasiado larga y llegó cortada. Acota el destino o las preferencias.")
     parts = candidates[0].get("content", {}).get("parts", []) if candidates else []
     answer = "\n".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
     if not answer:
@@ -123,9 +186,9 @@ def handle(data):
     if action == "ajustar" and (not route or not note):
         raise ValueError("Guarda la ruta y escribe qué quieres cambiar.")
     if not config("GEMINI_API_KEY"):
-        raise ValueError("Configura GEMINI_API_KEY para usar la planificación automática.")
+        raise ValueError("Falta la clave de Gemini. Detén el servidor y ejecuta python3 app.py --configurar.")
     if action in ("investigar", "servicios") and not config("TAVILY_API_KEY"):
-        raise ValueError("Configura TAVILY_API_KEY para buscar fuentes web.")
+        raise ValueError("Falta la clave de Tavily. Detén el servidor y ejecuta python3 app.py --configurar.")
     if action == "investigar":
         return investigate(sheet, search, assess_research)
     if action in ("proponer", "ajustar"):
@@ -183,10 +246,32 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError as exc:
             self.send_json(400, {"error": str(exc)})
 
-if __name__ == "__main__":
-    with ThreadingHTTPServer(("127.0.0.1", int(os.getenv("REVISA_PORT", "8765"))), Handler) as server:
+def main(args):
+    if "--configurar" in args or "--comprobar" in args:
+        import configurar
+        correct = configurar.configure() if "--configurar" in args else configurar.check()
+        if "--comprobar" in args or not correct:
+            return 0 if correct else 1
+        print()
+    port = int(os.getenv("REVISA_PORT", "8765"))
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    except OSError:
+        print(f"El puerto {port} ya está en uso. Si RevisaViajes sigue abierto en otra terminal, "
+              f"recarga http://127.0.0.1:{port} o ciérralo con Ctrl+C y vuelve a intentarlo.")
+        return 1
+    with server:
         url = f"http://127.0.0.1:{server.server_port}"
         print(f"RevisaViajes: {url} · Ctrl+C para cerrar", flush=True)
-        if "--no-browser" not in __import__("sys").argv:
+        if "--no-browser" not in args:
             webbrowser.open(url)
-        server.serve_forever()
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            print("\nServidor detenido.")
+    return 0
+
+if __name__ == "__main__":
+    # configurar.py importa este módulo por su nombre.
+    sys.modules["app"] = sys.modules[__name__]
+    sys.exit(main(sys.argv[1:]))

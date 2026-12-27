@@ -337,10 +337,11 @@ $("save").onclick = () => {
 };
 
 async function request(action) {
-  const response = await fetch("/api/action", {
+  let response;
+  try { response = await fetch("/api/action", {
     method: "POST", headers: {"Content-Type": "application/json"},
     body: JSON.stringify({action, sheet: state.sheet, route: state.route, note: $("note").value, token, research: state.research, decisions: state.review, service_details: state.serviceDetails})
-  });
+  }); } catch { throw new Error("El servidor local no responde. Comprueba que la terminal sigue abierta y recarga la página."); }
   const data = await response.json();
   if (!response.ok) throw new Error(data.error || "La consulta no se pudo completar.");
   return data;
