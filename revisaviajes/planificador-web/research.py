@@ -73,7 +73,8 @@ def merge_options(options, candidates, sources):
     return added
 
 
-def investigate(sheet, search, assess):
+def investigate(sheet, search, assess, today=None):
+    consulted = (today or date.today()).isoformat()
     base = " ".join(sheet.get(key, "") for key in ("destino", "fechas", "preferencias"))[:210]
     queries = [
         (f"{base} turismo oficial lugares horarios tarifas", ()),
@@ -104,7 +105,7 @@ def investigate(sheet, search, assess):
                     continue
                 seen.add(key)
                 sources.append({**item, "platform": social_platform(item["url"]),
-                                "consulted": date.today().isoformat()})
+                                "consulted": consulted})
         if sources:
             try:
                 assessment = assess(sheet, list(options.values()), sources, gaps)
@@ -133,7 +134,7 @@ def investigate(sheet, search, assess):
             (f"{base} {['agenda cultural asociaciones locales', 'guía regional senderos barrios', 'itinerario alternativo municipios cercanos'][min(cycle - 1, 2)]}", ())
         ]
 
-    report = [f"Consulta: {date.today().isoformat()}", *history, f"Fin de la búsqueda: {reason}."]
+    report = [f"Consulta: {consulted}", *history, f"Fin de la búsqueda: {reason}."]
     if failures:
         report.append(f"Consultas sin respuesta: {len(failures)}. " + " ".join(dict.fromkeys(failures)))
     social = sorted({source["platform"] for source in sources if source["platform"]})

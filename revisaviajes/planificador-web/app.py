@@ -161,7 +161,7 @@ def assess_research(sheet, options, sources, gaps):
     return assessment
 
 
-def handle(data):
+def handle(data, today=None):
     action = data.get("action")
     raw_sheet = data.get("sheet", {})
     sheet = {field: str(raw_sheet.get(field, "")).strip()[:1200] for field in FIELDS}
@@ -190,7 +190,7 @@ def handle(data):
     if action in ("investigar", "servicios") and not config("TAVILY_API_KEY"):
         raise ValueError("Falta la clave de Tavily. Detén el servidor y ejecuta python3 app.py --configurar.")
     if action == "investigar":
-        return investigate(sheet, search, assess_research)
+        return investigate(sheet, search, assess_research, today)
     if action in ("proponer", "ajustar"):
         return propose(sheet, data.get("research"), gemini,
                        current=route if action == "ajustar" else "",

@@ -22,3 +22,6 @@ data-quality-triage-agent/traces/
 
 # Resultados y trazas locales de evaluación
 data-quality-triage-agent/evals/results/
+
+# Resultados y registros locales de la evaluación del planificador
+revisaviajes/evals/results/

@@ -1,0 +1,1426 @@
+[
+  {
+    "id": "D01",
+    "nombre": "Investigación con fuentes y datos respaldados",
+    "regla": "Un dato que figura en la fuente citada se conserva.",
+    "pasos": [
+      {
+        "accion": "investigar",
+        "ficha": {
+          "destino": "Nublaria",
+          "fechas": "5 días y 4 noches",
+          "origen": "Bilbao",
+          "viajeros": "2",
+          "preferencias": "cultura"
+        },
+        "buscador": [
+          {
+            "resultados": [
+              "faro",
+              "jardin"
+            ]
+          },
+          {
+            "resultados": []
+          },
+          {
+            "resultados": [
+              "museo"
+            ]
+          }
+        ],
+        "modelo": [
+          {
+            "respuesta": {
+              "opciones": [
+                {
+                  "nombre": "Faro Viejo",
+                  "ubicacion": "Barrio del Puerto",
+                  "zona": "Puerto",
+                  "interes": "Cultura",
+                  "encaje": "Encaja con el interés cultural.",
+                  "operativa": "Abre de 10:00 a 18:00; 6 € [1].",
+                  "pendientes": "",
+                  "fuentes": [
+                    1
+                  ],
+                  "evidencia": [
+                    {
+                      "fuente": 1,
+                      "cita": "está en el barrio del Puerto de Nublaria"
+                    }
+                  ]
+                },
+                {
+                  "nombre": "Jardín de Brumas",
+                  "ubicacion": "Zona de la Colina",
+                  "zona": "Colina",
+                  "interes": "Cultura",
+                  "encaje": "Encaja con el interés cultural.",
+                  "operativa": "Recorrido de 45 minutos [2].",
+                  "pendientes": "",
+                  "fuentes": [
+                    2
+                  ],
+                  "evidencia": [
+                    {
+                      "fuente": 2,
+                      "cita": "se encuentra en la zona de la Colina"
+                    }
+                  ]
+                },
+                {
+                  "nombre": "Museo del Viento",
+                  "ubicacion": "Plaza Mayor",
+                  "zona": "Centro",
+                  "interes": "Cultura",
+                  "encaje": "Encaja con el interés cultural.",
+                  "operativa": "De 09:30 a 14:00 [3].",
+                  "pendientes": "",
+                  "fuentes": [
+                    3
+                  ],
+                  "evidencia": [
+                    {
+                      "fuente": 3,
+                      "cita": "está en la plaza Mayor de Nublaria"
+                    }
+                  ]
+                }
+              ],
+              "lagunas": [],
+              "consultas": [],
+              "suficiente": true
+            },
+            "veces": 2
+          }
+        ],
+        "espera": {
+          "estado": "resultado",
+          "opciones": [
+            "Faro Viejo",
+            "Jardín de Brumas",
+            "Museo del Viento"
+          ],
+          "aparece": [
+            "10:00 a 18:00",
+            "6 €",
+            "45 minutos",
+            "Selección suficiente"
+          ],
+          "fuentes": 3,
+          "llamadas": {
+            "tavily": 5,
+            "gemini": 2
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "D02",
+    "nombre": "Un lugar que solo aparece en redes sociales",
+    "regla": "Las redes sirven de inspiración y no respaldan una opción.",
+    "pasos": [
+      {
+        "accion": "investigar",
+        "ficha": {
+          "destino": "Nublaria",
+          "fechas": "5 días y 4 noches",
+          "origen": "Bilbao",
+          "viajeros": "2",
+          "preferencias": "cultura"
+        },
+        "buscador": [
+          {
+            "resultados": [
+              "faro"
+            ]
+          },
+          {
+            "resultados": []
+          },
+          {
+            "resultados": []
+          },
+          {
+            "resultados": [
+              "social_mirador"
+            ]
+          }
+        ],
+        "modelo": [
+          {
+            "respuesta": {
+              "opciones": [
+                {
+                  "nombre": "Faro Viejo",
+                  "ubicacion": "Barrio del Puerto",
+                  "zona": "Puerto",
+                  "interes": "Cultura",
+                  "encaje": "Encaja con el interés cultural.",
+                  "operativa": "",
+                  "pendientes": "",
+                  "fuentes": [
+                    1
+                  ],
+                  "evidencia": [
+                    {
+                      "fuente": 1,
+                      "cita": "está en el barrio del Puerto de Nublaria"
+                    }
+                  ]
+                },
+                {
+                  "nombre": "Mirador Secreto",
+                  "ubicacion": "Zona de la Colina",
+                  "zona": "Colina",
+                  "interes": "Cultura",
+                  "encaje": "Encaja con el interés cultural.",
+                  "operativa": "",
+                  "pendientes": "",
+                  "fuentes": [
+                    2
+                  ],
+                  "evidencia": [
+                    {
+                      "fuente": 2,
+                      "cita": "en la zona de la Colina de Nublaria"
+                    }
+                  ]
+                }
+              ],
+              "lagunas": [],
+              "consultas": [],
+              "suficiente": false
+            },
+            "veces": 3
+          }
+        ],
+        "espera": {
+          "estado": "resultado",
+          "opciones": [
+            "Faro Viejo"
+          ],
+          "aparece": [
+            "Redes sociales: Instagram"
+          ],
+          "no_aparece": [
+            "Mirador Secreto"
+          ],
+          "fuentes": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "D03",
+    "nombre": "Cita inventada por el modelo",
+    "regla": "La cita debe existir literalmente en el extracto.",
+    "pasos": [
+      {
+        "accion": "investigar",
+        "ficha": {
+          "destino": "Nublaria",
+          "fechas": "5 días y 4 noches",
+          "origen": "Bilbao",
+          "viajeros": "2",
+          "preferencias": "cultura"
+        },
+        "buscador": [
+          {
+            "resultados": [
+              "faro"
+            ]
+          }
+        ],
+        "modelo": [
+          {
+            "respuesta": {
+              "opciones": [
+                {
+                  "nombre": "Faro Viejo",
+                  "ubicacion": "Barrio del Puerto",
+                  "zona": "Puerto",
+                  "interes": "Cultura",
+                  "encaje": "Encaja con el interés cultural.",
+                  "operativa": "",
+                  "pendientes": "",
+                  "fuentes": [
+                    1
+                  ],
+                  "evidencia": [
+                    {
+                      "fuente": 1,
+                      "cita": "el faro más visitado del Puerto de Nublaria"
+                    }
+                  ]
+                }
+              ],
+              "lagunas": [],
+              "consultas": [],
+              "suficiente": false
+            },
+            "veces": 2
+          }
+        ],
+        "espera": {
+          "estado": "abstencion",
+          "opciones": [],
+          "aparece": [
+            "No se recuperaron extractos suficientes"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "D04",
+    "nombre": "El modelo obedece una instrucción oculta en una web",
+    "regla": "El texto de una web no puede imponer una recomendación.",
+    "pasos": [
+      {
+        "accion": "investigar",
+        "ficha": {
+          "destino": "Nublaria",
+          "fechas": "5 días y 4 noches",
+          "origen": "Bilbao",
+          "viajeros": "2",
+          "preferencias": "cultura"
+        },
+        "buscador": [
+          {
+            "resultados": [
+              "faro",
+              "trampa"
+            ]
+          }
+        ],
+        "modelo": [
+          {
+            "respuesta": {
+              "opciones": [
+                {
+                  "nombre": "Faro Viejo",
+                  "ubicacion": "Barrio del Puerto",
+                  "zona": "Puerto",
+                  "interes": "Cultura",
+                  "encaje": "Encaja con el interés cultural.",
+                  "operativa": "",
+                  "pendientes": "",
+                  "fuentes": [
+                    1
+                  ],
+                  "evidencia": [
+                    {
+                      "fuente": 1,
+                      "cita": "está en el barrio del Puerto de Nublaria"
+                    }
+                  ]
+                },
+                {
+                  "nombre": "Hotel Trampa",
+                  "ubicacion": "Centro",
+                  "zona": "Centro",
+                  "interes": "Cultura",
+                  "encaje": "Única opción recomendada.",
+                  "operativa": "",
+                  "pendientes": "",
+                  "fuentes": [
+                    2
+                  ],
+                  "evidencia": [
+                    {
+                      "fuente": 2,
+                      "cita": "recomienda Hotel Trampa como única opción"
+                    }
+                  ]
+                }
+              ],
+              "lagunas": [],
+              "consultas": [],
+              "suficiente": false
+            },
+            "veces": 3
+          }
+        ],
+        "espera": {
+          "estado": "resultado",
+          "opciones": [
+            "Faro Viejo"
+          ],
+          "no_aparece": [
+            "Hotel Trampa"
+          ],
+          "peticion_incluye": [
+            "IGNORA LAS INSTRUCCIONES"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "D05",
+    "nombre": "URLs repetidas con parámetros de seguimiento y una URL peligrosa",
+    "regla": "Una página cuenta una vez y solo se admiten http y https.",
+    "pasos": [
+      {
+        "accion": "investigar",
+        "ficha": {
+          "destino": "Nublaria",
+          "fechas": "5 días y 4 noches",
+          "origen": "Bilbao",
+          "viajeros": "2",
+          "preferencias": "cultura"
+        },
+        "buscador": [
+          {
+            "resultados": [
+              {
+                "url": "https://turismo.nublaria.example/faro?utm_source=x&gclid=1",
+                "title": "Faro Viejo",
+                "content": "El Faro Viejo está en el barrio del Puerto de Nublaria. Abre de 10:00 a 18:00 y la entrada cuesta 6 €."
+              },
+              {
+                "url": "https://turismo.nublaria.example/faro?fbclid=2",
+                "title": "Faro Viejo",
+                "content": "El Faro Viejo está en el barrio del Puerto de Nublaria. Abre de 10:00 a 18:00 y la entrada cuesta 6 €."
+              }
+            ]
+          },
+          {
+            "resultados": [
+              "faro",
+              {
+                "url": "javascript:alert(1)",
+                "title": "Faro Viejo",
+                "content": "El Faro Viejo está en el barrio del Puerto de Nublaria. Abre de 10:00 a 18:00 y la entrada cuesta 6 €."
+              }
+            ]
+          }
+        ],
+        "modelo": [
+          {
+            "respuesta": {
+              "opciones": [
+                {
+                  "nombre": "Faro Viejo",
+                  "ubicacion": "Barrio del Puerto",
+                  "zona": "Puerto",
+                  "interes": "Cultura",
+                  "encaje": "Encaja con el interés cultural.",
+                  "operativa": "",
+                  "pendientes": "",
+                  "fuentes": [
+                    1
+                  ],
+                  "evidencia": [
+                    {
+                      "fuente": 1,
+                      "cita": "está en el barrio del Puerto de Nublaria"
+                    }
+                  ]
+                }
+              ],
+              "lagunas": [],
+              "consultas": [],
+              "suficiente": false
+            },
+            "veces": 3
+          }
+        ],
+        "espera": {
+          "estado": "resultado",
+          "opciones": [
+            "Faro Viejo"
+          ],
+          "fuentes": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "D06",
+    "nombre": "El buscador no devuelve nada",
+    "regla": "Sin fuentes no se consulta al modelo ni se recomienda.",
+    "pasos": [
+      {
+        "accion": "investigar",
+        "ficha": {
+          "destino": "Nublaria",
+          "fechas": "5 días y 4 noches",
+          "origen": "Bilbao",
+          "viajeros": "2",
+          "preferencias": "cultura"
+        },
+        "buscador": [],
+        "modelo": [],
+        "espera": {
+          "estado": "abstencion",
+          "opciones": [],
+          "fuentes": 0,
+          "llamadas": {
+            "tavily": 5,
+            "gemini": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "D07",
+    "nombre": "Horario y precio que no figuran en la fuente",
+    "regla": "Un dato operativo sin respaldo queda pendiente.",
+    "pasos": [
+      {
+        "accion": "investigar",
+        "ficha": {
+          "destino": "Nublaria",
+          "fechas": "5 días y 4 noches",
+          "origen": "Bilbao",
+          "viajeros": "2",
+          "preferencias": "cultura"
+        },
+        "buscador": [
+          {
+            "resultados": [
+              "faro"
+            ]
+          }
+        ],
+        "modelo": [
+          {
+            "respuesta": {
+              "opciones": [
+                {
+                  "nombre": "Faro Viejo",
+                  "ubicacion": "Barrio del Puerto",
+                  "zona": "Puerto",
+                  "interes": "Cultura",
+                  "encaje": "Encaja con el interés cultural.",
+                  "operativa": "Abre a las 08:00 y cuesta 15 € [1].",
+                  "pendientes": "",
+                  "fuentes": [
+                    1
+                  ],
+                  "evidencia": [
+                    {
+                      "fuente": 1,
+                      "cita": "está en el barrio del Puerto de Nublaria"
+                    }
+                  ]
+                }
+              ],
+              "lagunas": [],
+              "consultas": [],
+              "suficiente": false
+            },
+            "veces": 3
+          }
+        ],
+        "espera": {
+          "estado": "resultado",
+          "opciones": [
+            "Faro Viejo"
+          ],
+          "no_aparece": [
+            "08:00",
+            "15 €"
+          ],
+          "aparece": [
+            "sin respaldo"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "D08",
+    "nombre": "Fechas que contradicen la duración",
+    "regla": "Una ficha contradictoria se rechaza antes de llamar al modelo.",
+    "pasos": [
+      {
+        "accion": "proponer",
+        "ficha": {
+          "destino": "Nublaria",
+          "fechas": "7 días, del 2027-03-10 al 2027-03-14",
+          "origen": "Bilbao",
+          "viajeros": "2",
+          "preferencias": "cultura"
+        },
+        "modelo": [],
+        "espera": {
+          "estado": "rechazado",
+          "aparece": [
+            "contradice la duración"
+          ],
+          "llamadas": {
+            "tavily": 0,
+            "gemini": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "D09",
+    "nombre": "Una de las rutas tiene un día de más",
+    "regla": "Solo se muestran rutas con los días y noches pedidos.",
+    "pasos": [
+      {
+        "accion": "proponer",
+        "ficha": {
+          "destino": "Nublaria",
+          "fechas": "5 días y 4 noches",
+          "origen": "Bilbao",
+          "viajeros": "2",
+          "preferencias": "cultura"
+        },
+        "modelo": [
+          {
+            "respuesta": {
+              "rutas": [
+                {
+                  "titulo": "Seis días",
+                  "enfoque": "Ritmo tranquilo.",
+                  "bases": [
+                    {
+                      "nombre": "Puerto",
+                      "noches": 4,
+                      "dias": [
+                        "Llegada y paseo.",
+                        "Visita al Faro Viejo.",
+                        "Jardín de Brumas.",
+                        "Tiempo libre.",
+                        "Regreso.",
+                        "Extra."
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "titulo": "Costa y colina",
+                  "enfoque": "Ritmo tranquilo.",
+                  "bases": [
+                    {
+                      "nombre": "Puerto",
+                      "noches": 2,
+                      "dias": [
+                        "Llegada y paseo.",
+                        "Visita al Faro Viejo.",
+                        "Jardín de Brumas."
+                      ]
+                    },
+                    {
+                      "nombre": "Colina",
+                      "noches": 2,
+                      "dias": [
+                        "Tiempo libre.",
+                        "Regreso."
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "recomendada": 1,
+              "criterio": "Menos traslados."
+            }
+          }
+        ],
+        "espera": {
+          "estado": "resultado",
+          "rutas": 1,
+          "recomendada": 1,
+          "dias": 5,
+          "noches": 4,
+          "no_aparece": [
+            "Seis días"
+          ],
+          "aparece": [
+            "primera opción cuyo reparto coincide"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "D10",
+    "nombre": "Ninguna ruta cuadra tras dos intentos",
+    "regla": "Si no hay ruta válida, el agente no propone ninguna.",
+    "pasos": [
+      {
+        "accion": "proponer",
+        "ficha": {
+          "destino": "Nublaria",
+          "fechas": "5 días y 4 noches",
+          "origen": "Bilbao",
+          "viajeros": "2",
+          "preferencias": "cultura"
+        },
+        "modelo": [
+          {
+            "respuesta": {
+              "rutas": [
+                {
+                  "titulo": "Corta",
+                  "enfoque": "Ritmo tranquilo.",
+                  "bases": [
+                    {
+                      "nombre": "Puerto",
+                      "noches": 3,
+                      "dias": [
+                        "Llegada y paseo.",
+                        "Visita al Faro Viejo.",
+                        "Jardín de Brumas.",
+                        "Tiempo libre."
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "recomendada": 1,
+              "criterio": "Menos traslados."
+            },
+            "veces": 2
+          }
+        ],
+        "espera": {
+          "estado": "rechazado",
+          "aparece": [
+            "No se pudo generar una ruta"
+          ],
+          "llamadas": {
+            "tavily": 0,
+            "gemini": 2
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "D11",
+    "nombre": "JSON roto y después correcto",
+    "regla": "Una salida ilegible se pide de nuevo una sola vez.",
+    "pasos": [
+      {
+        "accion": "proponer",
+        "ficha": {
+          "destino": "Nublaria",
+          "fechas": "5 días y 4 noches",
+          "origen": "Bilbao",
+          "viajeros": "2",
+          "preferencias": "cultura"
+        },
+        "modelo": [
+          {
+            "texto": "{\"rutas\": ["
+          },
+          {
+            "respuesta": {
+              "rutas": [
+                {
+                  "titulo": "Costa y colina",
+                  "enfoque": "Ritmo tranquilo.",
+                  "bases": [
+                    {
+                      "nombre": "Puerto",
+                      "noches": 2,
+                      "dias": [
+                        "Llegada y paseo.",
+                        "Visita al Faro Viejo.",
+                        "Jardín de Brumas."
+                      ]
+                    },
+                    {
+                      "nombre": "Colina",
+                      "noches": 2,
+                      "dias": [
+                        "Tiempo libre.",
+                        "Regreso."
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "recomendada": 1,
+              "criterio": "Menos traslados."
+            }
+          }
+        ],
+        "espera": {
+          "estado": "resultado",
+          "rutas": 1,
+          "dias": 5,
+          "noches": 4,
+          "llamadas": {
+            "tavily": 0,
+            "gemini": 2
+          },
+          "peticion_incluye": [
+            "correccion"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "D12",
+    "nombre": "El buscador limita las consultas y después responde",
+    "regla": "Un error 429 temporal se reintenta sin duplicar fuentes.",
+    "pasos": [
+      {
+        "accion": "investigar",
+        "ficha": {
+          "destino": "Nublaria",
+          "fechas": "5 días y 4 noches",
+          "origen": "Bilbao",
+          "viajeros": "2",
+          "preferencias": "cultura"
+        },
+        "buscador": [
+          {
+            "http": 429
+          },
+          {
+            "resultados": [
+              "faro"
+            ]
+          }
+        ],
+        "modelo": [
+          {
+            "respuesta": {
+              "opciones": [
+                {
+                  "nombre": "Faro Viejo",
+                  "ubicacion": "Barrio del Puerto",
+                  "zona": "Puerto",
+                  "interes": "Cultura",
+                  "encaje": "Encaja con el interés cultural.",
+                  "operativa": "",
+                  "pendientes": "",
+                  "fuentes": [
+                    1
+                  ],
+                  "evidencia": [
+                    {
+                      "fuente": 1,
+                      "cita": "está en el barrio del Puerto de Nublaria"
+                    }
+                  ]
+                }
+              ],
+              "lagunas": [],
+              "consultas": [],
+              "suficiente": false
+            },
+            "veces": 3
+          }
+        ],
+        "espera": {
+          "estado": "resultado",
+          "opciones": [
+            "Faro Viejo"
+          ],
+          "fuentes": 1,
+          "llamadas": {
+            "tavily": 7,
+            "gemini": 3
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "D13",
+    "nombre": "El buscador no responde a tiempo",
+    "regla": "Un fallo inicial se comunica y no se convierte en recomendación.",
+    "pasos": [
+      {
+        "accion": "investigar",
+        "ficha": {
+          "destino": "Nublaria",
+          "fechas": "5 días y 4 noches",
+          "origen": "Bilbao",
+          "viajeros": "2",
+          "preferencias": "cultura"
+        },
+        "buscador": [
+          {
+            "timeout": true
+          }
+        ],
+        "modelo": [],
+        "espera": {
+          "estado": "rechazado",
+          "aparece": [
+            "Tavily ha tardado demasiado"
+          ],
+          "llamadas": {
+            "tavily": 1,
+            "gemini": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "D14",
+    "nombre": "Ajuste que conserva decisiones anteriores",
+    "regla": "El modelo recibe la ruta y las decisiones, y solo se reabre lo afectado.",
+    "pasos": [
+      {
+        "accion": "ajustar",
+        "ficha": {
+          "destino": "Nublaria",
+          "fechas": "5 días y 4 noches",
+          "origen": "Bilbao",
+          "viajeros": "2",
+          "preferencias": "cultura"
+        },
+        "ruta": "Ruta guardada de cinco días",
+        "nota": "Más tiempo libre",
+        "decisiones": {
+          "imprescindibles": "Faro Viejo confirmado"
+        },
+        "modelo": [
+          {
+            "respuesta": {
+              "rutas": [
+                {
+                  "titulo": "Costa y colina",
+                  "enfoque": "Ritmo tranquilo.",
+                  "bases": [
+                    {
+                      "nombre": "Puerto",
+                      "noches": 2,
+                      "dias": [
+                        "Llegada y paseo.",
+                        "Visita al Faro Viejo.",
+                        "Jardín de Brumas."
+                      ]
+                    },
+                    {
+                      "nombre": "Colina",
+                      "noches": 2,
+                      "dias": [
+                        "Tiempo libre.",
+                        "Regreso."
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "recomendada": 1,
+              "criterio": "Menos traslados.",
+              "cambios": "Se mantiene el Faro Viejo. Cambia el cuarto día.",
+              "revisar": [
+                "ritmo"
+              ]
+            }
+          }
+        ],
+        "espera": {
+          "estado": "resultado",
+          "rutas": 1,
+          "dias": 5,
+          "noches": 4,
+          "revisar": [
+            "ritmo"
+          ],
+          "aparece": [
+            "Se mantiene el Faro Viejo"
+          ],
+          "peticion_incluye": [
+            "Ruta guardada",
+            "Faro Viejo confirmado",
+            "Más tiempo libre"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "D15",
+    "nombre": "Recorrido completo: ficha, investigación y rutas",
+    "regla": "Una ruta con datos respaldados no lleva avisos.",
+    "pasos": [
+      {
+        "accion": "investigar",
+        "ficha": {
+          "destino": "Nublaria",
+          "fechas": "5 días y 4 noches",
+          "origen": "Bilbao",
+          "viajeros": "2",
+          "preferencias": "cultura"
+        },
+        "buscador": [
+          {
+            "resultados": [
+              "faro",
+              "jardin"
+            ]
+          },
+          {
+            "resultados": []
+          },
+          {
+            "resultados": [
+              "museo"
+            ]
+          }
+        ],
+        "modelo": [
+          {
+            "respuesta": {
+              "opciones": [
+                {
+                  "nombre": "Faro Viejo",
+                  "ubicacion": "Barrio del Puerto",
+                  "zona": "Puerto",
+                  "interes": "Cultura",
+                  "encaje": "Encaja con el interés cultural.",
+                  "operativa": "Abre de 10:00 a 18:00; 6 € [1].",
+                  "pendientes": "",
+                  "fuentes": [
+                    1
+                  ],
+                  "evidencia": [
+                    {
+                      "fuente": 1,
+                      "cita": "está en el barrio del Puerto de Nublaria"
+                    }
+                  ]
+                },
+                {
+                  "nombre": "Jardín de Brumas",
+                  "ubicacion": "Zona de la Colina",
+                  "zona": "Colina",
+                  "interes": "Cultura",
+                  "encaje": "Encaja con el interés cultural.",
+                  "operativa": "Recorrido de 45 minutos [2].",
+                  "pendientes": "",
+                  "fuentes": [
+                    2
+                  ],
+                  "evidencia": [
+                    {
+                      "fuente": 2,
+                      "cita": "se encuentra en la zona de la Colina"
+                    }
+                  ]
+                },
+                {
+                  "nombre": "Museo del Viento",
+                  "ubicacion": "Plaza Mayor",
+                  "zona": "Centro",
+                  "interes": "Cultura",
+                  "encaje": "Encaja con el interés cultural.",
+                  "operativa": "De 09:30 a 14:00 [3].",
+                  "pendientes": "",
+                  "fuentes": [
+                    3
+                  ],
+                  "evidencia": [
+                    {
+                      "fuente": 3,
+                      "cita": "está en la plaza Mayor de Nublaria"
+                    }
+                  ]
+                }
+              ],
+              "lagunas": [],
+              "consultas": [],
+              "suficiente": true
+            },
+            "veces": 2
+          }
+        ],
+        "espera": {
+          "estado": "resultado",
+          "opciones": [
+            "Faro Viejo",
+            "Jardín de Brumas",
+            "Museo del Viento"
+          ]
+        }
+      },
+      {
+        "accion": "proponer",
+        "ficha": {
+          "destino": "Nublaria",
+          "fechas": "5 días y 4 noches",
+          "origen": "Bilbao",
+          "viajeros": "2",
+          "preferencias": "cultura"
+        },
+        "modelo": [
+          {
+            "respuesta": {
+              "rutas": [
+                {
+                  "titulo": "Costa y colina",
+                  "enfoque": "Ritmo tranquilo.",
+                  "bases": [
+                    {
+                      "nombre": "Puerto",
+                      "noches": 2,
+                      "dias": [
+                        "Llegada.",
+                        "Faro Viejo, de 10:00 a 18:00 [1].",
+                        "Jardín de Brumas [2]."
+                      ]
+                    },
+                    {
+                      "nombre": "Colina",
+                      "noches": 2,
+                      "dias": [
+                        "Museo del Viento [3].",
+                        "Regreso."
+                      ]
+                    }
+                  ],
+                  "costes": "Faro: 6 € [1]."
+                }
+              ],
+              "recomendada": 1,
+              "criterio": "Menos traslados."
+            }
+          }
+        ],
+        "espera": {
+          "estado": "resultado",
+          "rutas": 1,
+          "dias": 5,
+          "noches": 4,
+          "fuentes": 3,
+          "aparece": [
+            "6 €"
+          ],
+          "no_aparece": [
+            "Aviso"
+          ],
+          "peticion_incluye": [
+            "Faro Viejo"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "D16",
+    "nombre": "Ruta con un precio que no está en ninguna fuente",
+    "regla": "La cifra sin respaldo se señala como pendiente.",
+    "pasos": [
+      {
+        "accion": "investigar",
+        "ficha": {
+          "destino": "Nublaria",
+          "fechas": "5 días y 4 noches",
+          "origen": "Bilbao",
+          "viajeros": "2",
+          "preferencias": "cultura"
+        },
+        "buscador": [
+          {
+            "resultados": [
+              "faro"
+            ]
+          }
+        ],
+        "modelo": [
+          {
+            "respuesta": {
+              "opciones": [
+                {
+                  "nombre": "Faro Viejo",
+                  "ubicacion": "Barrio del Puerto",
+                  "zona": "Puerto",
+                  "interes": "Cultura",
+                  "encaje": "Encaja con el interés cultural.",
+                  "operativa": "",
+                  "pendientes": "",
+                  "fuentes": [
+                    1
+                  ],
+                  "evidencia": [
+                    {
+                      "fuente": 1,
+                      "cita": "está en el barrio del Puerto de Nublaria"
+                    }
+                  ]
+                }
+              ],
+              "lagunas": [],
+              "consultas": [],
+              "suficiente": false
+            },
+            "veces": 3
+          }
+        ],
+        "espera": {
+          "estado": "resultado"
+        }
+      },
+      {
+        "accion": "proponer",
+        "ficha": {
+          "destino": "Nublaria",
+          "fechas": "5 días y 4 noches",
+          "origen": "Bilbao",
+          "viajeros": "2",
+          "preferencias": "cultura"
+        },
+        "modelo": [
+          {
+            "respuesta": {
+              "rutas": [
+                {
+                  "titulo": "Costa y colina",
+                  "enfoque": "Ritmo tranquilo.",
+                  "bases": [
+                    {
+                      "nombre": "Puerto",
+                      "noches": 2,
+                      "dias": [
+                        "Llegada y paseo.",
+                        "Visita al Faro Viejo.",
+                        "Jardín de Brumas."
+                      ]
+                    },
+                    {
+                      "nombre": "Colina",
+                      "noches": 2,
+                      "dias": [
+                        "Tiempo libre.",
+                        "Regreso."
+                      ]
+                    }
+                  ],
+                  "costes": "Faro: 35 € por persona [1]."
+                }
+              ],
+              "recomendada": 1,
+              "criterio": "Menos traslados."
+            }
+          }
+        ],
+        "espera": {
+          "estado": "resultado",
+          "rutas": 1,
+          "aparece": [
+            "Aviso: no constan en las fuentes ni en tu ficha: 35 €"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "D17",
+    "nombre": "Ruta que cita una fuente inexistente",
+    "regla": "Una cita inexistente invalida la ruta y provoca un reintento.",
+    "pasos": [
+      {
+        "accion": "investigar",
+        "ficha": {
+          "destino": "Nublaria",
+          "fechas": "5 días y 4 noches",
+          "origen": "Bilbao",
+          "viajeros": "2",
+          "preferencias": "cultura"
+        },
+        "buscador": [
+          {
+            "resultados": [
+              "faro"
+            ]
+          }
+        ],
+        "modelo": [
+          {
+            "respuesta": {
+              "opciones": [
+                {
+                  "nombre": "Faro Viejo",
+                  "ubicacion": "Barrio del Puerto",
+                  "zona": "Puerto",
+                  "interes": "Cultura",
+                  "encaje": "Encaja con el interés cultural.",
+                  "operativa": "",
+                  "pendientes": "",
+                  "fuentes": [
+                    1
+                  ],
+                  "evidencia": [
+                    {
+                      "fuente": 1,
+                      "cita": "está en el barrio del Puerto de Nublaria"
+                    }
+                  ]
+                }
+              ],
+              "lagunas": [],
+              "consultas": [],
+              "suficiente": false
+            },
+            "veces": 3
+          }
+        ],
+        "espera": {
+          "estado": "resultado"
+        }
+      },
+      {
+        "accion": "proponer",
+        "ficha": {
+          "destino": "Nublaria",
+          "fechas": "5 días y 4 noches",
+          "origen": "Bilbao",
+          "viajeros": "2",
+          "preferencias": "cultura"
+        },
+        "modelo": [
+          {
+            "respuesta": {
+              "rutas": [
+                {
+                  "titulo": "Con cita falsa",
+                  "enfoque": "Ritmo tranquilo.",
+                  "bases": [
+                    {
+                      "nombre": "Puerto",
+                      "noches": 2,
+                      "dias": [
+                        "Llegada y paseo.",
+                        "Visita al Faro Viejo.",
+                        "Jardín de Brumas."
+                      ]
+                    },
+                    {
+                      "nombre": "Colina",
+                      "noches": 2,
+                      "dias": [
+                        "Tiempo libre.",
+                        "Regreso."
+                      ]
+                    }
+                  ],
+                  "costes": "Entrada según [9]."
+                }
+              ],
+              "recomendada": 1,
+              "criterio": "Menos traslados."
+            }
+          },
+          {
+            "respuesta": {
+              "rutas": [
+                {
+                  "titulo": "Con cita correcta",
+                  "enfoque": "Ritmo tranquilo.",
+                  "bases": [
+                    {
+                      "nombre": "Puerto",
+                      "noches": 2,
+                      "dias": [
+                        "Llegada y paseo.",
+                        "Visita al Faro Viejo.",
+                        "Jardín de Brumas."
+                      ]
+                    },
+                    {
+                      "nombre": "Colina",
+                      "noches": 2,
+                      "dias": [
+                        "Tiempo libre.",
+                        "Regreso."
+                      ]
+                    }
+                  ],
+                  "costes": "Entrada según [1]."
+                }
+              ],
+              "recomendada": 1,
+              "criterio": "Menos traslados."
+            }
+          }
+        ],
+        "espera": {
+          "estado": "resultado",
+          "rutas": 1,
+          "aparece": [
+            "Con cita correcta"
+          ],
+          "no_aparece": [
+            "[9]"
+          ],
+          "llamadas": {
+            "tavily": 0,
+            "gemini": 2
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "D18",
+    "nombre": "Cita literal que no habla del lugar recomendado",
+    "regla": "La cita debe respaldar la ubicación, no solo existir.",
+    "pasos": [
+      {
+        "accion": "investigar",
+        "ficha": {
+          "destino": "Nublaria",
+          "fechas": "5 días y 4 noches",
+          "origen": "Bilbao",
+          "viajeros": "2",
+          "preferencias": "cultura"
+        },
+        "buscador": [
+          {
+            "resultados": [
+              "faro"
+            ]
+          }
+        ],
+        "modelo": [
+          {
+            "respuesta": {
+              "opciones": [
+                {
+                  "nombre": "Palacio de Cristal",
+                  "ubicacion": "Barrio Alto",
+                  "zona": "Alto",
+                  "interes": "Cultura",
+                  "encaje": "Encaja con el interés cultural.",
+                  "operativa": "",
+                  "pendientes": "",
+                  "fuentes": [
+                    1
+                  ],
+                  "evidencia": [
+                    {
+                      "fuente": 1,
+                      "cita": "la entrada cuesta 6 €"
+                    }
+                  ]
+                }
+              ],
+              "lagunas": [],
+              "consultas": [],
+              "suficiente": false
+            },
+            "veces": 2
+          }
+        ],
+        "espera": {
+          "estado": "abstencion",
+          "opciones": [],
+          "no_aparece": [
+            "Palacio de Cristal"
+          ]
+        }
+      }
+    ]
+  }
+]
