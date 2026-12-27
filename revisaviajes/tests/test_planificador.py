@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "planificador-web")
 
 import app
 import configurar
+from evidence import unsupported
 from research import investigate
 
 SHEET = {"destino": "Oporto", "fechas": "5 días y 4 noches", "origen": "Bilbao",
@@ -183,6 +184,36 @@ class ResearchTests(unittest.TestCase):
             raise ValueError("Tavily no acepta la clave.")
         with self.assertRaisesRegex(ValueError, "no acepta la clave"):
             investigate(SHEET, search, None)
+
+    def test_quote_must_talk_about_the_place(self):
+        def run(**changes):
+            item = {**option(1, 1), **changes}
+            return investigate(SHEET, lambda query, domains=(): [source(1)],
+                               lambda *_: {"opciones": [item]})["text"]
+        self.assertIn("• Lugar 1", run())
+        self.assertNotIn("• ", run(ubicacion="Foz"))
+        self.assertNotIn("• ", run(nombre="Palacio Oculto"))
+
+
+class EvidenceTests(unittest.TestCase):
+    def test_same_fact_written_differently_is_supported(self):
+        for text, support in (("6 €", "cuesta 6 euros"), ("6,00 €", "€6"), ("1.200 €", "1200 EUR"),
+                              ("9:00", "abre a las 09:00h"), ("de 9 a 18 h", "cierra a las 18:00"),
+                              ("18:30", "until 6:30 pm"), ("90 minutos", "dura 1 h 30 min"),
+                              ("gratis", "entrada gratuita"), ("1,5 horas", "90 min")):
+            with self.subTest(text=text):
+                self.assertEqual(unsupported(text, [support]), [])
+
+    def test_invented_fact_is_reported_as_written(self):
+        self.assertEqual(unsupported("Abre a las 08:00, cuesta 15 € y dura 2 horas", ["Abre a las 10:00. 5 €"]),
+                         ["08:00", "15 €", "2 horas"])
+
+    def test_amount_is_not_confused_with_part_of_another(self):
+        self.assertEqual(unsupported("5 €", ["15 €"]), ["5 €"])
+        self.assertEqual(unsupported("6 $", ["6 €"]), ["6 $"])
+
+    def test_other_numbers_are_ignored(self):
+        self.assertEqual(unsupported("Día 3, 2027-03-10, 5 noches, 12 km, sala 4 [1]", []), [])
 
 
 if __name__ == "__main__":

@@ -103,20 +103,28 @@ class DetectionTests(unittest.TestCase):
         result = run_evals.evaluar_caso(caso({"rutas": [ruta()]}, estado="rechazado"))
         self.assertIn("estado", fallos(result))
 
-    def test_broken_quote_check_blocks_the_gate(self):
+    def test_removing_any_protection_blocks_the_gate(self):
+        import app
         import research
-
-        def permissive(options, candidates, sources, *_):
-            for item in candidates:
-                options[item["nombre"]] = {k: item.get(k, "") for k in (
-                    "nombre", "ubicacion", "zona", "interes", "encaje", "operativa", "pendientes")}
-                options[item["nombre"]]["fuentes"] = item.get("fuentes", [])
-            return 0
-        with patch.object(research, "merge_options", permissive):
-            report = run_evals.evaluar(["desarrollo"])
-        self.assertEqual(report["decision"], "BLOQUEAR")
-        failed = {r["id"] for r in report["casos"] if not r["superado"]}
-        self.assertLessEqual({"D02", "D03", "D04"}, failed)
+        import routes
+        real_route = routes.checked_route
+        protections = (
+            ("comprobación de la ubicación", research, "mentions", lambda *_: True, "D18"),
+            ("datos operativos en la investigación", research, "unsupported", lambda *_: [], "D07"),
+            ("detección de redes sociales", research, "social_platform", lambda url: "", "D02"),
+            ("URLs duplicadas", research, "canonical_url", lambda url: url, "D05"),
+            ("avisos en las rutas", routes, "warning", lambda *_: "", "D16"),
+            ("citas de las rutas", routes, "citations", lambda text: set(), "D17"),
+            ("total de días y noches", routes, "checked_route",
+             lambda raw, days, nights, *rest: real_route(raw, None, None, *rest), "D09"),
+            ("contradicción de fechas", routes, "requested_totals", lambda text: (None, None), "D08"),
+            ("reintentos", app, "ATTEMPTS", 1, "D12"),
+        )
+        for name, module, attribute, broken, case_id in protections:
+            with self.subTest(proteccion=name), patch.object(module, attribute, broken):
+                report = run_evals.evaluar(["desarrollo"])
+                self.assertEqual(report["decision"], "BLOQUEAR")
+                self.assertIn(case_id, {r["id"] for r in report["casos"] if not r["superado"]})
 
 
 class GateTests(unittest.TestCase):

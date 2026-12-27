@@ -8,14 +8,14 @@ Revisor documental por lotes. Python 3.11+. Ejecuta automáticamente descarga/le
 
 ## Planificador web local
 
-El [planificador web](planificador-web/README.md) guía la ficha, la investigación, la comparación de rutas, la revisión y la búsqueda de servicios para la versión aceptada. Desde la raíz del repositorio, ejecuta `python3 revisaviajes/planificador-web/app.py` y abre [127.0.0.1:8765](http://127.0.0.1:8765). Gemini y Tavily son opcionales para el modo automático.
+El [planificador web](planificador-web/README.md) guía la ficha, la investigación, la comparación de rutas, la revisión y la búsqueda de servicios para la versión aceptada. Desde la raíz del repositorio, ejecuta `python3 revisaviajes/planificador-web/app.py` y abre [127.0.0.1:8765](http://127.0.0.1:8765). Gemini y Tavily son opcionales para el modo automático. Sus protecciones se miden con la [evaluación sin APIs reales](evals/README.md).
 
 ## Instalación
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements.txt  # requirements-dev.txt para las pruebas
 ```
 
 Windows: activar con `.venv\Scripts\activate`.

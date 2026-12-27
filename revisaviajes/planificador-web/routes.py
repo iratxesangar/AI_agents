@@ -3,6 +3,8 @@ import json
 import re
 from datetime import date
 
+from evidence import citations, warning
+
 PROMPT = """
 Eres RevisaViajes. Devuelve JSON con rutas (de una a tres), recomendada (número
 de ruta, desde 1) y criterio (por qué conviene esa ruta frente a las demás).
@@ -73,7 +75,16 @@ def evidence_for(research):
     }
 
 
-def checked_route(raw, days, nights):
+def support_for(sheet, research, comment):
+    """Textos que pueden respaldar un dato. La ruta anterior y las redes sociales no cuentan."""
+    items = research.get("sources") if isinstance(research, dict) else None
+    texts = [f"{item.get('title', '')} {item.get('excerpt', '')}"
+             for item in (items[:60] if isinstance(items, list) else [])
+             if isinstance(item, dict) and not item.get("platform")]
+    return [*texts, *(str(value) for value in sheet.values()), comment]
+
+
+def checked_route(raw, days, nights, support=(), source_count=0):
     if not isinstance(raw, dict):
         return None
     bases = raw.get("bases")
@@ -116,6 +127,9 @@ def checked_route(raw, days, nights):
     for key in ("desplazamientos", "costes", "ventajas", "renuncias", "incertidumbres"):
         body.append(f"\n{key.capitalize()}\n{raw.get(key) or 'Pendiente de concretar.'}")
     text = "\n".join(body)
+    if any(not 1 <= number <= source_count for number in citations(text)):
+        return None
+    text += warning(text, support)
     if len(text) > 14000:
         return None
     return {"title": title, "text": text, "days": day_count, "nights": night_count,
@@ -126,6 +140,12 @@ def checked_route(raw, days, nights):
 def propose(sheet, research, generate, current="", comment="", decisions=None):
     days, nights = requested_totals(sheet["fechas"])
     evidence = evidence_for(research)
+    support = support_for(sheet, research, comment)
+    source_count = len(evidence["fuentes"])
+
+    def cited(text):
+        return text if all(1 <= number <= source_count for number in citations(text)) else ""
+
     payload = {"ficha": sheet, "dias_solicitados": days, "noches_solicitadas": nights,
                "investigacion": evidence, "ruta_actual": current, "comentario": comment,
                "decisiones_previas": decisions or {},
@@ -140,14 +160,14 @@ def propose(sheet, research, generate, current="", comment="", decisions=None):
         routes = []
         mapping = {}
         for index, raw in enumerate(answer.get("rutas", [])[:1 if comment else 3], 1):
-            route = checked_route(raw, days, nights)
+            route = checked_route(raw, days, nights, support, source_count)
             if route and route["text"] not in {item["text"] for item in routes}:
                 routes.append(route)
                 mapping[index] = len(routes)
         if routes:
             selected = answer.get("recomendada")
             recommended = mapping.get(selected) if type(selected) is int else None
-            criterion = str(answer.get("criterio", "")).strip()[:1000]
+            criterion = cited(str(answer.get("criterio", "")).strip()[:1000])
             if recommended is None:
                 recommended = 1
                 criterion = "Es la primera opción cuyo reparto coincide con los totales indicados."
@@ -158,7 +178,7 @@ def propose(sheet, research, generate, current="", comment="", decisions=None):
                 intro += "\nPropuesta preliminar: falta investigación con fuentes para respaldar ubicaciones y logística."
             if comment:
                 changes = answer.get("cambios")
-                changes = changes.strip()[:2400] if isinstance(changes, str) else ""
+                changes = cited(changes.strip()[:2400]) if isinstance(changes, str) else ""
                 intro = "Ajuste propuesto · " + routes[0]["title"] + "\n" + (
                     changes or "Revisa el reparto, los desplazamientos y el presupuesto de la nueva versión."
                 )
@@ -167,8 +187,9 @@ def propose(sheet, research, generate, current="", comment="", decisions=None):
                 routes[0]["review_again"] = [
                     key for key in allowed if not isinstance(affected, list) or key in affected
                 ]
+            intro += warning(intro, support)
             return {"text": intro + "\nElige una ruta o indica qué quieres cambiar.",
                     "routes": routes, "recommended": recommended, "sources": evidence["fuentes"]}
         if attempt == 0:
-            payload["correccion"] = "La salida anterior era inválida. Corrige el JSON y los totales por base."
+            payload["correccion"] = "La salida anterior era inválida. Corrige el JSON, los totales por base y las citas: solo existen las fuentes numeradas."
     raise ValueError("No se pudo generar una ruta con un reparto válido. Revisa la duración o inténtalo de nuevo.")

@@ -50,9 +50,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - run: python -m pip install -r requirements.txt
+      - run: python -m pip install -r requirements-dev.txt
         working-directory: revisaviajes
       - run: python -m unittest discover -s tests
+        working-directory: revisaviajes
+      - run: python -m evals.run_evals
+        working-directory: revisaviajes
+      - run: cat evals/results/informe.md >> "$GITHUB_STEP_SUMMARY"
+        if: always()
         working-directory: revisaviajes
       - run: python agent.py examples/itinerario.txt --extract-only --out demo
         working-directory: revisaviajes

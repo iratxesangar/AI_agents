@@ -31,9 +31,11 @@ La investigación termina cuando hay una selección suficiente para comparar rut
 
 Para actualizar una instalación anterior, detén el servidor, extrae los archivos sobre la carpeta anterior y vuelve a iniciarlo. Conserva tu archivo `.env` y abre la misma dirección local para recuperar la ficha guardada en tu navegador.
 
+Una opción solo aparece si una cita literal de una fuente que no sea una red social menciona su ubicación y esa misma fuente menciona el lugar. Las horas, los importes y las duraciones deben constar en alguna fuente citada por la opción. Si no constan, ese texto se omite y se indica en «Pendiente».
+
 ## Comparar rutas
 
-Pulsa **Proponer ruta** para comparar hasta tres opciones con la última investigación de la ficha. Indica el total como `5 días y 4 noches` o con dos fechas en formato `AAAA-MM-DD` para comprobar ambos totales. Si solo indicas uno, el otro queda pendiente. Puedes anotar la hora de llegada, la de salida y el ritmo de viaje. Abre cada opción y selecciona **Elegir esta ruta** para guardarla como nueva versión. Después acéptala explícitamente para habilitar la búsqueda de servicios. Los ajustes de itinerario también pasan por la comprobación de totales.
+Pulsa **Proponer ruta** para comparar hasta tres opciones con la última investigación de la ficha. Indica el total como `5 días y 4 noches` o con dos fechas en formato `AAAA-MM-DD` para comprobar ambos totales. Si solo indicas uno, el otro queda pendiente. Puedes anotar la hora de llegada, la de salida y el ritmo de viaje. Abre cada opción y selecciona **Elegir esta ruta** para guardarla como nueva versión. Después acéptala explícitamente para habilitar la búsqueda de servicios. Los ajustes de itinerario también pasan por la comprobación de totales. Una ruta que cita una fuente inexistente se descarta. Si menciona horas, importes o duraciones que no están en las fuentes ni en tu ficha, termina con un aviso que los enumera, también cuando el modelo los presenta como estimación.
 
 ## Revisar y aceptar la ruta elegida
 

@@ -4,7 +4,7 @@ Portfolio y laboratorio de proyectos de agentes IA y automatización. Cada proye
 
 | Proyecto | Carpeta | Estado |
 |---|---|---|
-| RevisaViajes | [revisaviajes/](revisaviajes/) | Prototipo documental con motor offline y revisión opcional mediante API |
+| RevisaViajes | [revisaviajes/](revisaviajes/) | Prototipo documental con motor offline y revisión opcional mediante API; planificador web con [evaluación sin APIs](revisaviajes/evals/README.md) |
 | Radar Data & AI | [radar-data-ai/](radar-data-ai/) | Copia del código del Site privado; herramientas MCP e historial persistente |
 | Data Quality Triage Agent | [data-quality-triage-agent/](data-quality-triage-agent/) | Triaje seguro e investigador documental local con citas verificables |
 | Spotify Agent | [spotify-agent/](spotify-agent/) | Laboratorio guiado, recomendadores TypeScript/Python, plantillas de playlists y recuperación de errores y [entrega diaria en Mac](spotify-agent/DAILY.md) |
@@ -18,13 +18,13 @@ Parte de la [plantilla](docs/plantilla-agente/README.md) y sigue la [guía para 
 ## Validación por proyecto
 
 ```bash
-(cd revisaviajes && python -m unittest discover -s tests)
+(cd revisaviajes && python -m pip install -r requirements-dev.txt && python -m unittest discover -s tests && python -m evals.run_evals)
 (cd radar-data-ai && npm run build && npm run validate)
 (cd data-quality-triage-agent && python -m pip install -r requirements-dev.txt && python -m pytest -q && python -m evals.run_evals && python -m evals.run_investigation_evals && python -m evals.run_retrieval_evals)
 (cd spotify-agent && python -m unittest discover -s tests -v)
 ```
 
-GitHub Actions mantiene las pruebas de RevisaViajes, valida el artefacto de
+GitHub Actions mantiene las pruebas de RevisaViajes y la evaluación de su planificador, valida el artefacto de
 Radar y ejecuta las suites locales del agente de calidad de datos y de
 recuperación de Spotify.
 
@@ -50,7 +50,7 @@ Prototipo Python que revisa itinerarios y documentación de reservas, devuelve h
 cd revisaviajes
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt
 python -m unittest discover -s tests
 python agent.py examples/itinerario.txt --extract-only
 ```
