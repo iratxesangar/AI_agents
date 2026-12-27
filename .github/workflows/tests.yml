@@ -90,3 +90,13 @@ jobs:
         working-directory: data-quality-triage-agent
       - run: python -m evals.run_retrieval_evals
         working-directory: data-quality-triage-agent
+
+  data_quality_metrics:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m quality_agent.evaluate
+        working-directory: data-quality-metrics-agent

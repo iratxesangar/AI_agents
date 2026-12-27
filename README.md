@@ -7,6 +7,7 @@ Portfolio y laboratorio de proyectos de agentes IA y automatización. Cada proye
 | RevisaViajes | [revisaviajes/](revisaviajes/) | Prototipo documental con motor offline y revisión opcional mediante API |
 | Radar Data & AI | [radar-data-ai/](radar-data-ai/) | Copia del código del Site privado; herramientas MCP e historial persistente |
 | Data Quality Triage Agent | [data-quality-triage-agent/](data-quality-triage-agent/) | Triaje seguro e investigador documental local con citas verificables |
+| Data Quality Metrics Agent | [data-quality-metrics-agent/](data-quality-metrics-agent/) | Práctica local y determinista que mide nulos y duplicados de un CSV en solo lectura |
 | Spotify Agent | [spotify-agent/](spotify-agent/) | Laboratorio guiado, recomendadores TypeScript/Python, plantillas de playlists y recuperación de errores y [entrega diaria en Mac](spotify-agent/DAILY.md) |
 
 La integración no despliega servicios ni mueve bases de datos o tareas programadas. Consulta [MIGRATION.md](MIGRATION.md) para conocer repositorios, ramas y commits de origen. El historial anterior de los proyectos importados se conserva en sus repositorios originales.
@@ -21,12 +22,13 @@ Parte de la [plantilla](docs/plantilla-agente/README.md) y sigue la [guía para 
 (cd revisaviajes && python -m unittest discover -s tests)
 (cd radar-data-ai && npm run build && npm run validate)
 (cd data-quality-triage-agent && python -m pip install -r requirements-dev.txt && python -m pytest -q && python -m evals.run_evals && python -m evals.run_investigation_evals && python -m evals.run_retrieval_evals)
+(cd data-quality-metrics-agent && python -m quality_agent.evaluate)
 (cd spotify-agent && python -m unittest discover -s tests -v)
 ```
 
 GitHub Actions mantiene las pruebas de RevisaViajes, valida el artefacto de
-Radar y ejecuta las suites locales del agente de calidad de datos y de
-recuperación de Spotify.
+Radar y ejecuta las suites locales de los agentes de calidad de datos (triaje y
+métricas) y de Spotify.
 
 ## RevisaViajes: instrucciones de uso
 
