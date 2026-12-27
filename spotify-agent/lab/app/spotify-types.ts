@@ -1,0 +1,13 @@
+import { z } from 'zod';
+const label=z.string().max(200),list=z.array(label).max(30);
+export const musicCriteriaSchema=z.object({context:z.string().max(1000),preferredArtists:list,genres:list,languages:list,excludedArtists:list,allowExplicit:z.boolean(),maxMinutes:z.number().min(1).max(30),count:z.number().int().min(1).max(20),maxPerArtist:z.number().int().min(1).max(5),discovery:z.number().int().min(0).max(100),onlyUnheard:z.boolean()}).strict();
+export type MusicCriteria=z.infer<typeof musicCriteriaSchema>;
+export const defaultCriteria:MusicCriteria={context:'Descubrir música que encaje con mis gustos',preferredArtists:[],genres:[],languages:[],excludedArtists:[],allowExplicit:false,maxMinutes:7,count:5,maxPerArtist:2,discovery:50,onlyUnheard:false};
+export const trackSchema=z.object({id:label.min(1),title:label.min(1),artists:z.array(label.min(1)).min(1).max(10),url:z.string().url().max(500).nullable(),explicit:z.boolean().nullable(),durationMs:z.number().int().min(0).max(86400000).nullable(),genres:list,language:label.nullable()}).strict().superRefine((t,ctx)=>{if(t.url){const u=new URL(t.url);if(u.protocol!=='https:'||u.hostname!=='open.spotify.com'||u.pathname!==`/track/${t.id}`||u.username||u.password||u.port)ctx.addIssue({code:'custom',message:'Usa el enlace original de la pista en Spotify, con el mismo ID.',path:['url']});}});
+export type MusicTrack=z.infer<typeof trackSchema>;
+export const snapshotSchema=z.object({id:z.string().min(1).max(100),version:z.literal(1),source:z.enum(['synthetic','spotify-web-api','spotify-chatgpt','manual']),capturedAt:z.string().datetime(),window:z.enum(['short_term','medium_term','long_term','unspecified']),top:z.array(trackSchema).max(50),recent:z.array(trackSchema).max(50),candidates:z.array(trackSchema).max(100)}).strict().superRefine((s,ctx)=>{if(Date.parse(s.capturedAt)>Date.now()+300000)ctx.addIssue({code:'custom',message:'La captura no puede estar en el futuro.',path:['capturedAt']});});
+export type MusicSnapshot=z.infer<typeof snapshotSchema>;
+export const suiteResultSchema=z.object({name:label,passed:z.boolean(),detail:z.string().max(2000)});
+export const spotifyProjectSchema=z.object({criteria:musicCriteriaSchema,snapshots:z.array(snapshotSchema).max(10),feedback:z.record(z.enum(['like','dislike'])).refine(v=>Object.keys(v).length<=200,'Máximo 200 valoraciones.'),lastSuite:z.object({at:z.string().datetime(),engine:z.literal('baseline-1'),results:z.array(suiteResultSchema).max(20)}).nullable(),notes:z.string().max(20000)}).strict();
+export type SpotifyProject=z.infer<typeof spotifyProjectSchema>;
+export function emptySpotifyProject():SpotifyProject{return {criteria:{...defaultCriteria},snapshots:[],feedback:{},lastSuite:null,notes:''};}
