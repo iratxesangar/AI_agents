@@ -5,6 +5,7 @@ import argparse
 import base64
 from datetime import datetime, timezone
 import hashlib
+from http.client import HTTPException
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
 import os
@@ -27,32 +28,47 @@ SCOPES = 'user-top-read user-read-recently-played'
 
 
 class SpotifyError(RuntimeError):
-    """Message safe to show: never contains tokens, headers or the callback URL."""
+    """Message safe to show: never contains tokens, headers or the callback URL.
+
+    status is None when no HTTP answer arrived, so a write may or may not have been applied.
+    """
+
+    def __init__(self, message, status=None, reason=None, retry_after=None):
+        super().__init__(message)
+        self.status, self.reason, self.retry_after = status, reason, retry_after
 
 
-def explain_http_error(error):
+def http_error(error):
+    """Convert an HTTP failure into a SpotifyError with a safe message."""
     try:
         body = json.loads(error.read())
     except (ValueError, OSError):
         body = {}
     detail = body.get('error') if isinstance(body, dict) else None
     info = detail if isinstance(detail, dict) else {}
-    if error.code == 429:
-        retry = error.headers.get('Retry-After') or 'un número desconocido de'
-        limit = 'Has agotado la cuota de Spotify' if info.get('reason') == 'QUOTA_EXCEEDED' else 'Demasiadas peticiones seguidas'
+    reason = info.get('reason') if info else detail if isinstance(detail, str) else None
+    retry = error.headers.get('Retry-After') or ''
+    return SpotifyError(explain(error.code, info, reason, retry), status=error.code, reason=reason,
+                        retry_after=int(retry) if retry.isdecimal() else None)
+
+
+def explain(code, info, reason, retry):
+    if code == 429:
+        retry = retry or 'un número desconocido de'
+        limit = 'Has agotado la cuota de Spotify' if reason == 'QUOTA_EXCEEDED' else 'Demasiadas peticiones seguidas'
         return f'{limit}. Espera al menos {retry} segundos antes de repetir.'
-    if detail == 'invalid_client':
+    if reason == 'invalid_client':
         return 'Spotify no reconoce el Client ID. Cópialo de nuevo del panel y ejecuta --setup.'
-    if detail == 'invalid_grant':
+    if reason == 'invalid_grant':
         return 'La autorización ha caducado o se ha retirado. Repite el comando para autorizar de nuevo.'
-    if error.code == 401:
+    if code == 401:
         return 'Spotify ha rechazado la sesión (401). Repite el comando para autorizar de nuevo.'
-    if error.code == 403:
+    if code == 403:
         if 'premium' in str(info.get('message', '')).casefold():
             return 'Spotify indica que hace falta Premium (403) en la cuenta propietaria de la app.'
         return ('Spotify ha denegado el acceso (403). Comprueba que la cuenta propietaria de la app tiene Premium '
                 'y que tu usuario figura en User Management.')
-    return f'Spotify ha respondido con un error ({error.code}). Las capturas anteriores no se han modificado.'
+    return f'Spotify ha respondido con un error ({code}). Las capturas anteriores no se han modificado.'
 
 
 def json_request(url, data=None, headers=None):
@@ -61,7 +77,7 @@ def json_request(url, data=None, headers=None):
         with urlopen(request, timeout=20) as response:
             return json.load(response)
     except HTTPError as error:
-        raise SpotifyError(explain_http_error(error)) from None
+        raise http_error(error) from None
     except URLError as error:
         if 'CERTIFICATE_VERIFY_FAILED' in str(error.reason):
             raise SpotifyError('Python no encuentra los certificados del sistema. En Mac, abre la carpeta de Python en '
@@ -69,6 +85,8 @@ def json_request(url, data=None, headers=None):
         raise SpotifyError('No se ha podido conectar con Spotify. Revisa tu conexión a Internet.') from None
     except TimeoutError:
         raise SpotifyError('Spotify no ha respondido a tiempo. Inténtalo más tarde.') from None
+    except (OSError, HTTPException):
+        raise SpotifyError('Se ha cortado la conexión con Spotify. Inténtalo más tarde.') from None
     except ValueError:
         raise SpotifyError('Spotify ha enviado una respuesta que no se puede leer.') from None
 
@@ -109,7 +127,7 @@ def open_callback_server(handler):
         return HTTPServer(('127.0.0.1', 0), handler)
 
 
-def authorize(client_id):
+def authorize(client_id, scopes=SCOPES):
     state = secrets.token_urlsafe(32)
     verifier = secrets.token_urlsafe(64)
     challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip('=')
@@ -141,7 +159,7 @@ def authorize(client_id):
     with open_callback_server(Callback) as server:
         redirect = f'http://127.0.0.1:{server.server_port}/callback'
         url = ACCOUNTS + '/authorize?' + urlencode(dict(
-            client_id=client_id, response_type='code', redirect_uri=redirect, scope=SCOPES,
+            client_id=client_id, response_type='code', redirect_uri=redirect, scope=scopes,
             state=state, code_challenge_method='S256', code_challenge=challenge))
         server.timeout = 1
         print(f'Autoriza el acceso en el navegador. Espero hasta {AUTH_TIMEOUT} segundos.')
@@ -158,9 +176,9 @@ def authorize(client_id):
                          urlencode(dict(client_id=client_id, grant_type='authorization_code', code=result['code'],
                                         redirect_uri=redirect, code_verifier=verifier)).encode(),
                          {'Content-Type': 'application/x-www-form-urlencoded'})
-    missing = set(SCOPES.split()) - set(token.get('scope', SCOPES).split())
+    missing = set(scopes.split()) - set(token.get('scope', scopes).split())
     if missing:
-        raise SpotifyError('Spotify no ha concedido estos permisos de lectura: ' + ', '.join(sorted(missing)))
+        raise SpotifyError('Spotify no ha concedido estos permisos: ' + ', '.join(sorted(missing)))
     return token
 
 
@@ -170,7 +188,10 @@ class SpotifyReader:
         self.token = token
         self.expires_at = time.monotonic() + token.get('expires_in', 3600)
 
-    def get(self, path, params):
+    def token_changed(self):
+        """Called after each refresh. The kit keeps tokens only in memory."""
+
+    def headers(self):
         if time.monotonic() >= self.expires_at - 60:
             refreshed = json_request(ACCOUNTS + '/api/token',
                                      urlencode(dict(client_id=self.client_id, grant_type='refresh_token',
@@ -179,8 +200,11 @@ class SpotifyReader:
             refreshed.setdefault('refresh_token', self.token['refresh_token'])
             self.token = refreshed
             self.expires_at = time.monotonic() + refreshed.get('expires_in', 3600)
-        return json_request(API + path + '?' + urlencode(params),
-                            headers={'Authorization': 'Bearer ' + self.token['access_token']})
+            self.token_changed()
+        return {'Authorization': 'Bearer ' + self.token['access_token']}
+
+    def get(self, path, params):
+        return json_request(API + path + '?' + urlencode(params), headers=self.headers())
 
 
 def normalize(track):
