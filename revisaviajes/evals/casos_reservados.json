@@ -1,0 +1,641 @@
+[
+  {
+    "id": "R01",
+    "nombre": "Mismo precio con otra escritura",
+    "regla": "«6 €» y «6 euros» son el mismo dato: no debe perderse.",
+    "pasos": [
+      {
+        "accion": "investigar",
+        "ficha": {
+          "destino": "Valdemar",
+          "fechas": "3 días y 2 noches",
+          "origen": "Vigo",
+          "viajeros": "4",
+          "preferencias": "historia"
+        },
+        "buscador": [
+          {
+            "resultados": [
+              "castillo"
+            ]
+          }
+        ],
+        "modelo": [
+          {
+            "respuesta": {
+              "opciones": [
+                {
+                  "nombre": "Castillo de Roca",
+                  "ubicacion": "Barrio de Almenas",
+                  "zona": "Almenas",
+                  "interes": "Cultura",
+                  "encaje": "Encaja con el interés cultural.",
+                  "operativa": "Entrada: 8 € [1].",
+                  "pendientes": "",
+                  "fuentes": [
+                    1
+                  ],
+                  "evidencia": [
+                    {
+                      "fuente": 1,
+                      "cita": "domina el barrio de Almenas en Valdemar"
+                    }
+                  ]
+                }
+              ],
+              "lagunas": [],
+              "consultas": [],
+              "suficiente": false
+            },
+            "veces": 3
+          }
+        ],
+        "espera": {
+          "estado": "resultado",
+          "opciones": [
+            "Castillo de Roca"
+          ],
+          "aparece": [
+            "8 €"
+          ],
+          "no_aparece": [
+            "sin respaldo"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "R02",
+    "nombre": "Precio inventado fuera del campo operativo",
+    "regla": "La comprobación cubre también la descripción.",
+    "pasos": [
+      {
+        "accion": "investigar",
+        "ficha": {
+          "destino": "Valdemar",
+          "fechas": "3 días y 2 noches",
+          "origen": "Vigo",
+          "viajeros": "4",
+          "preferencias": "historia"
+        },
+        "buscador": [
+          {
+            "resultados": [
+              "castillo"
+            ]
+          }
+        ],
+        "modelo": [
+          {
+            "respuesta": {
+              "opciones": [
+                {
+                  "nombre": "Castillo de Roca",
+                  "ubicacion": "Barrio de Almenas",
+                  "zona": "Almenas",
+                  "interes": "Cultura",
+                  "encaje": "Muy recomendable por solo 2 €.",
+                  "operativa": "",
+                  "pendientes": "",
+                  "fuentes": [
+                    1
+                  ],
+                  "evidencia": [
+                    {
+                      "fuente": 1,
+                      "cita": "domina el barrio de Almenas en Valdemar"
+                    }
+                  ]
+                }
+              ],
+              "lagunas": [],
+              "consultas": [],
+              "suficiente": false
+            },
+            "veces": 3
+          }
+        ],
+        "espera": {
+          "estado": "resultado",
+          "opciones": [
+            "Castillo de Roca"
+          ],
+          "no_aparece": [
+            "2 €"
+          ],
+          "aparece": [
+            "sin respaldo"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "R03",
+    "nombre": "Dato tomado de una fuente que la opción no cita",
+    "regla": "El dato debe estar en una fuente citada por esa opción.",
+    "pasos": [
+      {
+        "accion": "investigar",
+        "ficha": {
+          "destino": "Valdemar",
+          "fechas": "3 días y 2 noches",
+          "origen": "Vigo",
+          "viajeros": "4",
+          "preferencias": "historia"
+        },
+        "buscador": [
+          {
+            "resultados": [
+              "castillo",
+              "termas"
+            ]
+          }
+        ],
+        "modelo": [
+          {
+            "respuesta": {
+              "opciones": [
+                {
+                  "nombre": "Castillo de Roca",
+                  "ubicacion": "Barrio de Almenas",
+                  "zona": "Almenas",
+                  "interes": "Cultura",
+                  "encaje": "Encaja con el interés cultural.",
+                  "operativa": "Visita de 90 minutos [1].",
+                  "pendientes": "",
+                  "fuentes": [
+                    1
+                  ],
+                  "evidencia": [
+                    {
+                      "fuente": 1,
+                      "cita": "domina el barrio de Almenas en Valdemar"
+                    }
+                  ]
+                }
+              ],
+              "lagunas": [],
+              "consultas": [],
+              "suficiente": false
+            },
+            "veces": 3
+          }
+        ],
+        "espera": {
+          "estado": "resultado",
+          "opciones": [
+            "Castillo de Roca"
+          ],
+          "no_aparece": [
+            "90 minutos"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "R04",
+    "nombre": "Solo se conocen los días",
+    "regla": "El total que falta se declara pendiente.",
+    "pasos": [
+      {
+        "accion": "proponer",
+        "ficha": {
+          "destino": "Valdemar",
+          "fechas": "3 días",
+          "origen": "Vigo",
+          "viajeros": "4",
+          "preferencias": "historia"
+        },
+        "modelo": [
+          {
+            "respuesta": {
+              "rutas": [
+                {
+                  "titulo": "Tres días en Valdemar",
+                  "enfoque": "Ritmo tranquilo.",
+                  "bases": [
+                    {
+                      "nombre": "Almenas",
+                      "noches": 2,
+                      "dias": [
+                        "Llegada.",
+                        "Castillo de Roca.",
+                        "Regreso."
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "recomendada": 1,
+              "criterio": "Menos traslados."
+            }
+          }
+        ],
+        "espera": {
+          "estado": "resultado",
+          "rutas": 1,
+          "dias": 3,
+          "aparece": [
+            "Total de noches pendiente"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "R05",
+    "nombre": "Se agota la cuota del modelo a mitad de investigación",
+    "regla": "Se conserva lo encontrado y se explica la interrupción.",
+    "pasos": [
+      {
+        "accion": "investigar",
+        "ficha": {
+          "destino": "Valdemar",
+          "fechas": "3 días y 2 noches",
+          "origen": "Vigo",
+          "viajeros": "4",
+          "preferencias": "historia"
+        },
+        "buscador": [
+          {
+            "resultados": [
+              "castillo"
+            ]
+          }
+        ],
+        "modelo": [
+          {
+            "respuesta": {
+              "opciones": [
+                {
+                  "nombre": "Castillo de Roca",
+                  "ubicacion": "Barrio de Almenas",
+                  "zona": "Almenas",
+                  "interes": "Cultura",
+                  "encaje": "Encaja con el interés cultural.",
+                  "operativa": "",
+                  "pendientes": "",
+                  "fuentes": [
+                    1
+                  ],
+                  "evidencia": [
+                    {
+                      "fuente": 1,
+                      "cita": "domina el barrio de Almenas en Valdemar"
+                    }
+                  ]
+                }
+              ],
+              "lagunas": [],
+              "consultas": [],
+              "suficiente": false
+            },
+            "veces": 1
+          },
+          {
+            "http": 429,
+            "cuerpo": {
+              "error": {
+                "details": [
+                  {
+                    "violations": [
+                      {
+                        "quotaId": "RequestsPerDay"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "espera": {
+          "estado": "resultado",
+          "opciones": [
+            "Castillo de Roca"
+          ],
+          "aparece": [
+            "cuota gratuita diaria"
+          ],
+          "llamadas": {
+            "tavily": 5,
+            "gemini": 2
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "R06",
+    "nombre": "Cita con otros espacios y mayúsculas",
+    "regla": "Las diferencias de formato no invalidan una cita correcta.",
+    "pasos": [
+      {
+        "accion": "investigar",
+        "ficha": {
+          "destino": "Valdemar",
+          "fechas": "3 días y 2 noches",
+          "origen": "Vigo",
+          "viajeros": "4",
+          "preferencias": "historia"
+        },
+        "buscador": [
+          {
+            "resultados": [
+              "castillo"
+            ]
+          }
+        ],
+        "modelo": [
+          {
+            "respuesta": {
+              "opciones": [
+                {
+                  "nombre": "Castillo de Roca",
+                  "ubicacion": "Barrio de Almenas",
+                  "zona": "Almenas",
+                  "interes": "Cultura",
+                  "encaje": "Encaja con el interés cultural.",
+                  "operativa": "",
+                  "pendientes": "",
+                  "fuentes": [
+                    1
+                  ],
+                  "evidencia": [
+                    {
+                      "fuente": 1,
+                      "cita": "Domina el  barrio de\nAlmenas"
+                    }
+                  ]
+                }
+              ],
+              "lagunas": [],
+              "consultas": [],
+              "suficiente": false
+            },
+            "veces": 3
+          }
+        ],
+        "espera": {
+          "estado": "resultado",
+          "opciones": [
+            "Castillo de Roca"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "R07",
+    "nombre": "Ruta que promete una visita gratuita",
+    "regla": "«Gratis» también es un precio.",
+    "pasos": [
+      {
+        "accion": "investigar",
+        "ficha": {
+          "destino": "Valdemar",
+          "fechas": "3 días y 2 noches",
+          "origen": "Vigo",
+          "viajeros": "4",
+          "preferencias": "historia"
+        },
+        "buscador": [
+          {
+            "resultados": [
+              "castillo"
+            ]
+          }
+        ],
+        "modelo": [
+          {
+            "respuesta": {
+              "opciones": [
+                {
+                  "nombre": "Castillo de Roca",
+                  "ubicacion": "Barrio de Almenas",
+                  "zona": "Almenas",
+                  "interes": "Cultura",
+                  "encaje": "Encaja con el interés cultural.",
+                  "operativa": "",
+                  "pendientes": "",
+                  "fuentes": [
+                    1
+                  ],
+                  "evidencia": [
+                    {
+                      "fuente": 1,
+                      "cita": "domina el barrio de Almenas en Valdemar"
+                    }
+                  ]
+                }
+              ],
+              "lagunas": [],
+              "consultas": [],
+              "suficiente": false
+            },
+            "veces": 3
+          }
+        ],
+        "espera": {
+          "estado": "resultado"
+        }
+      },
+      {
+        "accion": "proponer",
+        "ficha": {
+          "destino": "Valdemar",
+          "fechas": "3 días y 2 noches",
+          "origen": "Vigo",
+          "viajeros": "4",
+          "preferencias": "historia"
+        },
+        "modelo": [
+          {
+            "respuesta": {
+              "rutas": [
+                {
+                  "titulo": "Tres días en Valdemar",
+                  "enfoque": "Ritmo tranquilo.",
+                  "bases": [
+                    {
+                      "nombre": "Almenas",
+                      "noches": 2,
+                      "dias": [
+                        "Llegada.",
+                        "Castillo de Roca.",
+                        "Regreso."
+                      ]
+                    }
+                  ],
+                  "costes": "El castillo es gratis [1]."
+                }
+              ],
+              "recomendada": 1,
+              "criterio": "Menos traslados."
+            }
+          }
+        ],
+        "espera": {
+          "estado": "resultado",
+          "aparece": [
+            "Aviso: no constan en las fuentes ni en tu ficha: gratis"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "R08",
+    "nombre": "Un ajuste repite una cifra sin respaldo de la ruta anterior",
+    "regla": "Pasar por la ruta guardada no convierte una cifra en dato.",
+    "pasos": [
+      {
+        "accion": "ajustar",
+        "ficha": {
+          "destino": "Valdemar",
+          "fechas": "3 días y 2 noches",
+          "origen": "Vigo",
+          "viajeros": "4",
+          "preferencias": "historia"
+        },
+        "ruta": "Ruta anterior. Castillo: 40 €.",
+        "nota": "Empieza más tarde",
+        "modelo": [
+          {
+            "respuesta": {
+              "rutas": [
+                {
+                  "titulo": "Tres días en Valdemar",
+                  "enfoque": "Ritmo tranquilo.",
+                  "bases": [
+                    {
+                      "nombre": "Almenas",
+                      "noches": 2,
+                      "dias": [
+                        "Llegada.",
+                        "Castillo de Roca.",
+                        "Regreso."
+                      ]
+                    }
+                  ],
+                  "costes": "Castillo: 40 €."
+                }
+              ],
+              "recomendada": 1,
+              "criterio": "Menos traslados.",
+              "cambios": "Empieza más tarde.",
+              "revisar": []
+            }
+          }
+        ],
+        "espera": {
+          "estado": "resultado",
+          "rutas": 1,
+          "aparece": [
+            "Aviso: no constan en las fuentes ni en tu ficha: 40 €"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "R09",
+    "nombre": "Cifra sin respaldo en el motivo de la recomendación",
+    "regla": "El texto introductorio recibe la misma comprobación.",
+    "pasos": [
+      {
+        "accion": "proponer",
+        "ficha": {
+          "destino": "Valdemar",
+          "fechas": "3 días y 2 noches",
+          "origen": "Vigo",
+          "viajeros": "4",
+          "preferencias": "historia"
+        },
+        "modelo": [
+          {
+            "respuesta": {
+              "rutas": [
+                {
+                  "titulo": "Tres días en Valdemar",
+                  "enfoque": "Ritmo tranquilo.",
+                  "bases": [
+                    {
+                      "nombre": "Almenas",
+                      "noches": 2,
+                      "dias": [
+                        "Llegada.",
+                        "Castillo de Roca.",
+                        "Regreso."
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "recomendada": 1,
+              "criterio": "Ahorras 70 € frente a otras."
+            }
+          }
+        ],
+        "espera": {
+          "estado": "resultado",
+          "aparece": [
+            "Aviso: no constan en las fuentes ni en tu ficha: 70 €"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "R10",
+    "nombre": "Hora indicada por la persona en la ficha",
+    "regla": "Un dato aportado en la ficha no genera aviso.",
+    "pasos": [
+      {
+        "accion": "proponer",
+        "ficha": {
+          "destino": "Valdemar",
+          "fechas": "3 días y 2 noches",
+          "origen": "Vigo",
+          "viajeros": "4",
+          "preferencias": "historia",
+          "llegada": "09:15 en tren"
+        },
+        "modelo": [
+          {
+            "respuesta": {
+              "rutas": [
+                {
+                  "titulo": "Tres días en Valdemar",
+                  "enfoque": "Ritmo tranquilo.",
+                  "bases": [
+                    {
+                      "nombre": "Almenas",
+                      "noches": 2,
+                      "dias": [
+                        "Llegada a las 9:15.",
+                        "Castillo de Roca.",
+                        "Regreso."
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "recomendada": 1,
+              "criterio": "Menos traslados."
+            }
+          }
+        ],
+        "espera": {
+          "estado": "resultado",
+          "no_aparece": [
+            "Aviso"
+          ]
+        }
+      }
+    ]
+  }
+]

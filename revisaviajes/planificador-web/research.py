@@ -4,8 +4,11 @@ import unicodedata
 from datetime import date
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
+from evidence import citations, mentions, unsupported
+
 MAX_CYCLES = 4
 TRACKING_KEYS = {"fbclid", "gclid", "igsh", "ttclid"}
+UNSUPPORTED = "Se ha omitido información sin respaldo en las fuentes citadas."
 LOCAL_DOMAINS = {"instagram.com": "Instagram", "tiktok.com": "TikTok"}
 
 
@@ -28,7 +31,7 @@ def social_platform(url):
                  if host == domain or host.endswith("." + domain)), "")
 
 
-def merge_options(options, candidates, sources):
+def merge_options(options, candidates, sources, destination=""):
     fields = ("nombre", "ubicacion", "zona", "interes", "encaje", "operativa", "pendientes")
     added = 0
     for item in candidates:
@@ -41,7 +44,11 @@ def merge_options(options, candidates, sources):
         evidence = item.get("evidencia", [])
         if not isinstance(evidence, list):
             continue
-        # Require an exact extract from at least one referenced source for the location.
+        clean = {field: item.get(field, "").strip()[:1400] if isinstance(item.get(field), str) else ""
+                 for field in fields}
+        if not clean["nombre"] or not clean["ubicacion"]:
+            continue
+        # The exact extract must talk about this location, and its source about this place.
         location_refs = set()
         for proof in evidence:
             if not isinstance(proof, dict) or proof.get("fuente") not in refs:
@@ -52,14 +59,23 @@ def merge_options(options, candidates, sources):
                 continue
             quote = " ".join(quote.split()).casefold()
             excerpt = " ".join(sources[source_id - 1]["excerpt"].split()).casefold()
-            if len(quote) >= 8 and quote in excerpt:
+            about = f"{sources[source_id - 1]['title']} {excerpt}"
+            if (len(quote) >= 8 and quote in excerpt and mentions(clean["ubicacion"], quote, destination)
+                    and mentions(clean["nombre"], about, destination)):
                 location_refs.add(source_id)
         if not any(not sources[i - 1]["platform"] for i in location_refs):
             continue
-        clean = {field: item.get(field, "").strip()[:1400] if isinstance(item.get(field), str) else ""
-                 for field in fields}
-        if not clean["nombre"] or not clean["ubicacion"]:
+        support = [f"{sources[i - 1]['title']} {sources[i - 1]['excerpt']}" for i in refs
+                   if not sources[i - 1]["platform"]]
+        rejected = {field for field in fields[:-1]
+                    if unsupported(clean[field], support) or not citations(clean[field]) <= set(refs)}
+        if rejected & {"nombre", "ubicacion"}:
             continue
+        if not citations(clean["pendientes"]) <= set(refs):
+            clean["pendientes"] = ""
+        if rejected:
+            clean.update(dict.fromkeys(rejected, ""))
+            clean["pendientes"] = f"{UNSUPPORTED} {clean['pendientes']}".strip()
         key = (fingerprint(clean["nombre"]), fingerprint(clean["zona"] or clean["ubicacion"]))
         if key in options:
             existing = options[key]
@@ -73,7 +89,8 @@ def merge_options(options, candidates, sources):
     return added
 
 
-def investigate(sheet, search, assess):
+def investigate(sheet, search, assess, today=None):
+    consulted = (today or date.today()).isoformat()
     base = " ".join(sheet.get(key, "") for key in ("destino", "fechas", "preferencias"))[:210]
     queries = [
         (f"{base} turismo oficial lugares horarios tarifas", ()),
@@ -104,7 +121,7 @@ def investigate(sheet, search, assess):
                     continue
                 seen.add(key)
                 sources.append({**item, "platform": social_platform(item["url"]),
-                                "consulted": date.today().isoformat()})
+                                "consulted": consulted})
         if sources:
             try:
                 assessment = assess(sheet, list(options.values()), sources, gaps)
@@ -114,9 +131,11 @@ def investigate(sheet, search, assess):
                 reason = f"La investigación se interrumpió y se conserva lo encontrado. {str(exc).rstrip('.')}"
                 break
             candidates = assessment.get("opciones", [])
-            count = merge_options(options, candidates if isinstance(candidates, list) else [], sources)
+            count = merge_options(options, candidates if isinstance(candidates, list) else [], sources,
+                                  sheet.get("destino", ""))
             raw_gaps = assessment.get("lagunas", [])
-            gaps = [x[:300] for x in raw_gaps[:6] if isinstance(x, str)] if isinstance(raw_gaps, list) else []
+            gaps = [x[:300] for x in raw_gaps[:6] if isinstance(x, str)
+                    and all(1 <= n <= len(sources) for n in citations(x))] if isinstance(raw_gaps, list) else []
             raw_queries = assessment.get("consultas", [])
             next_queries = [x[:150] for x in raw_queries[:3] if isinstance(x, str) and x.strip()] if isinstance(raw_queries, list) else []
         else:
@@ -133,7 +152,7 @@ def investigate(sheet, search, assess):
             (f"{base} {['agenda cultural asociaciones locales', 'guía regional senderos barrios', 'itinerario alternativo municipios cercanos'][min(cycle - 1, 2)]}", ())
         ]
 
-    report = [f"Consulta: {date.today().isoformat()}", *history, f"Fin de la búsqueda: {reason}."]
+    report = [f"Consulta: {consulted}", *history, f"Fin de la búsqueda: {reason}."]
     if failures:
         report.append(f"Consultas sin respuesta: {len(failures)}. " + " ".join(dict.fromkeys(failures)))
     social = sorted({source["platform"] for source in sources if source["platform"]})
