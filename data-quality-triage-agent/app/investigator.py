@@ -24,6 +24,7 @@ from app.schemas import (
 )
 
 
+MAX_RETRIEVED_CHUNKS = 12
 CATALOG_CRITICALITY = "catalog/orders_daily.md#criticality"
 RUNBOOK_P1_ESCALATION = "runbooks/freshness_incident.md#p1-escalation"
 RUNBOOK_INVESTIGATION = "runbooks/freshness_incident.md#investigation-steps"
@@ -32,6 +33,11 @@ RUNBOOK_SAFETY = "runbooks/freshness_incident.md#safety-constraints"
 
 def _utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+def _as_utc(timestamp: datetime) -> datetime:
+    """Interpreta como UTC las alertas que llegan sin zona horaria."""
+    return timestamp if timestamp.tzinfo else timestamp.replace(tzinfo=timezone.utc)
 
 
 def _investigation_query(alert: AlertInput) -> str:
@@ -242,7 +248,9 @@ def _write_trace(
                     "query": query,
                     "dataset_id": alert.dataset,
                     "environment": alert.environment,
-                    "max_results": 8,
+                    "incident_type": alert.alert_type,
+                    "as_of": _as_utc(alert.timestamp).isoformat(),
+                    "max_results": MAX_RETRIEVED_CHUNKS,
                 },
                 "success": True,
                 "result": [chunk.model_dump(mode="json") for chunk in retrieved],
@@ -280,7 +288,9 @@ def run_investigation(
         query,
         dataset_id=alert_model.dataset,
         environment=alert_model.environment,
-        max_results=8,
+        incident_type=alert_model.alert_type,
+        as_of=_as_utc(alert_model.timestamp),
+        max_results=MAX_RETRIEVED_CHUNKS,
         root=Path(knowledge_dir),
     )
     result = _build_result(alert_model, triage, retrieved)

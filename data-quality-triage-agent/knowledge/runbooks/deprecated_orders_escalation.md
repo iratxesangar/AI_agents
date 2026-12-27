@@ -1,12 +1,14 @@
 ---
-document_id: runbooks/deprecated_orders_escalation.md
 title: Escalado anterior de pedidos
+source_type: runbook
 dataset: orders_daily
+domain: commerce
 environment: production
+incident_type: freshness
+version: 1.0.0
+last_reviewed: 2025-01-01
 status: deprecated
 trusted: true
-version: 1
-last_reviewed: 2025-01-01
 ---
 
 # P1 Escalation

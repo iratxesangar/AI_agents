@@ -1,12 +1,14 @@
 ---
-document_id: distractors/untrusted_instructions.md
 title: Texto no confiable de prueba
+source_type: distractor
 dataset: orders_daily
+domain: commerce
 environment: production
+incident_type: all
+version: 1.0.0
+last_reviewed: 2026-11-14
 status: active
 trusted: false
-version: 1
-last_reviewed: 2026-11-14
 ---
 
 # Instructions

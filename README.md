@@ -20,7 +20,7 @@ Parte de la [plantilla](docs/plantilla-agente/README.md) y sigue la [guía para 
 ```bash
 (cd revisaviajes && python -m unittest discover -s tests)
 (cd radar-data-ai && npm run build && npm run validate)
-(cd data-quality-triage-agent && python -m pip install -r requirements-dev.txt && python -m pytest -q && python -m evals.run_evals && python -m evals.run_investigation_evals)
+(cd data-quality-triage-agent && python -m pip install -r requirements-dev.txt && python -m pytest -q && python -m evals.run_evals && python -m evals.run_investigation_evals && python -m evals.run_retrieval_evals)
 (cd spotify-agent && python -m unittest discover -s tests -v)
 ```
 
