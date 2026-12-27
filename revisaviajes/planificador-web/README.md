@@ -8,12 +8,14 @@ Completa la ficha, escribe un itinerario, guárdalo como versión y acéptalo de
 
 ## Planificación automática
 
+**Desactivada por defecto.** `python3 app.py` no llama a Gemini ni a Tavily aunque las claves estén guardadas. Para permitir las consultas en esa sesión, usa `python3 app.py --con-busqueda`.
+
 1. En [Google AI Studio](https://aistudio.google.com/api-keys), crea una clave de un proyecto en el nivel gratuito, sin cuenta de facturación vinculada.
 2. En [Tavily](https://app.tavily.com/), crea otra clave con el plan gratuito (1.000 créditos al mes, sin tarjeta) y Pay As You Go desactivado.
-3. Detén el servidor si está abierto y ejecuta `python3 app.py --configurar`. Pega cada clave cuando la pida. No se muestran en pantalla y se guardan solo en el archivo `.env` de esta carpeta, que Git ignora. Después se comprueba cada proveedor y, si todo responde, se abre la web.
+3. Detén el servidor si está abierto y ejecuta `python3 app.py --configurar --con-busqueda`. Pega cada clave cuando la pida. No se muestran en pantalla y se guardan solo en el archivo `.env` de esta carpeta, que Git ignora. Después se comprueba cada proveedor y, si todo responde, se abre la web.
 4. Prueba **Investigar destino** con un viaje ficticio.
 
-Para repetir la comprobación, usa `python3 app.py --comprobar`. Indica qué proveedor falla y por qué. Cada comprobación gasta un crédito gratuito de Tavily. También puedes crear `.env` a mano a partir de `configuracion.example`.
+Para repetir la comprobación, usa `python3 app.py --comprobar --con-busqueda`. Indica qué proveedor falla y por qué. Cada comprobación gasta un crédito gratuito de Tavily. También puedes crear `.env` a mano a partir de `configuracion.example`.
 
 El modelo predeterminado es `gemini-3.5-flash-lite`, gratuito según la [página de precios](https://ai.google.dev/gemini-api/docs/pricing) consultada el 27/12/2026. Puedes cambiarlo con `GEMINI_MODEL`. Una investigación usa entre 5 y 13 créditos de Tavily y la comparación de servicios, hasta 12.
 
@@ -31,11 +33,11 @@ La investigación termina cuando hay una selección suficiente para comparar rut
 
 Para actualizar una instalación anterior, detén el servidor, extrae los archivos sobre la carpeta anterior y vuelve a iniciarlo. Conserva tu archivo `.env` y abre la misma dirección local para recuperar la ficha guardada en tu navegador.
 
-Una opción solo aparece si una cita literal de una fuente que no sea una red social menciona su ubicación y esa misma fuente menciona el lugar. Las horas, los importes y las duraciones deben constar en alguna fuente citada por la opción. Si no constan, ese texto se omite y se indica en «Pendiente».
+Una opción solo aparece si una cita literal de una fuente que no sea una red social menciona su ubicación y esa misma fuente menciona el lugar. Las horas, los importes, las duraciones y los días o épocas de apertura y cierre deben constar en alguna fuente citada por la opción. Si no constan, ese texto se omite y se indica en «Pendiente». Si las fuentes dan horarios o precios distintos para el mismo lugar, se muestran. Las webs con frases que intentan dar órdenes al modelo no sirven como respaldo, y se indica cuándo una opción depende de una sola web.
 
 ## Comparar rutas
 
-Pulsa **Proponer ruta** para comparar hasta tres opciones con la última investigación de la ficha. Indica el total como `5 días y 4 noches` o con dos fechas en formato `AAAA-MM-DD` para comprobar ambos totales. Si solo indicas uno, el otro queda pendiente. Puedes anotar la hora de llegada, la de salida y el ritmo de viaje. Abre cada opción y selecciona **Elegir esta ruta** para guardarla como nueva versión. Después acéptala explícitamente para habilitar la búsqueda de servicios. Los ajustes de itinerario también pasan por la comprobación de totales. Una ruta que cita una fuente inexistente se descarta. Si menciona horas, importes o duraciones que no están en las fuentes ni en tu ficha, termina con un aviso que los enumera, también cuando el modelo los presenta como estimación.
+Pulsa **Proponer ruta** para comparar hasta tres opciones con la última investigación de la ficha. Indica el total como `5 días y 4 noches` o con dos fechas en formato `AAAA-MM-DD` para comprobar ambos totales. Si solo indicas uno, el otro queda pendiente. Puedes anotar la hora de llegada, la de salida y el ritmo de viaje. Abre cada opción y selecciona **Elegir esta ruta** para guardarla como nueva versión. Después acéptala explícitamente para habilitar la búsqueda de servicios. Los ajustes de itinerario también pasan por la comprobación de totales. Una ruta que cita una fuente inexistente se descarta. Si menciona horas, importes o duraciones que no están en las fuentes ni en tu ficha, termina con un aviso que los enumera, también cuando el modelo los presenta como estimación. Si habías confirmado las actividades y un ajuste quita alguna, la web lo avisa y vuelve a preguntarte.
 
 ## Revisar y aceptar la ruta elegida
 

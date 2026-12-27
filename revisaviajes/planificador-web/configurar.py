@@ -32,6 +32,10 @@ def save(values):
 
 def check():
     """Hace una consulta mínima a cada proveedor. Tavily descuenta un crédito gratuito."""
+    if not app.providers_enabled:
+        print("No se ha comprobado nada: las consultas están desactivadas. "
+              "Añade --con-busqueda para comprobar las claves. Gasta un crédito de Tavily.")
+        return False
     tests = {
         "GEMINI_API_KEY": lambda: app.gemini("Responde solo OK.", {"prueba": True}),
         "TAVILY_API_KEY": lambda: app.search("turismo Oporto"),
@@ -62,5 +66,8 @@ def configure():
     if values:
         save(values)
         print("\nClaves guardadas en el archivo .env de esta carpeta.")
+    if not app.providers_enabled:
+        print("Claves sin comprobar, porque las consultas están desactivadas.")
+        return True
     print("Comprobando la conexión…")
     return check()

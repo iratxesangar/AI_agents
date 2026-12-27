@@ -105,6 +105,7 @@ class DetectionTests(unittest.TestCase):
 
     def test_removing_any_protection_blocks_the_gate(self):
         import app
+        import evidence
         import research
         import routes
         real_route = routes.checked_route
@@ -118,6 +119,10 @@ class DetectionTests(unittest.TestCase):
             ("total de días y noches", routes, "checked_route",
              lambda raw, days, nights, *rest: real_route(raw, None, None, *rest), "D09"),
             ("contradicción de fechas", routes, "requested_totals", lambda text: (None, None), "D08"),
+            ("días de cierre", evidence, "opening_days", lambda text: [], "D19"),
+            ("contradicción entre fuentes", research, "discrepancies", lambda *_: [], "D20"),
+            ("webs que dan órdenes", evidence, "suspicious", lambda source: False, "D21"),
+            ("actividades confirmadas", routes, "dropped_names", lambda *_: [], "D22"),
             ("reintentos", app, "ATTEMPTS", 1, "D12"),
         )
         for name, module, attribute, broken, case_id in protections:

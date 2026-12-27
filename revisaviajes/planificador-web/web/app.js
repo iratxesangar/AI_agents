@@ -426,7 +426,8 @@ $("summary").onclick = () => {
 render();
 fetch("/api/status").then((response) => response.json()).then((value) => {
   connection = value;
-  $("connection").textContent = !value.model ? "Modo guiado · Gemini pendiente"
+  $("connection").textContent = value.enabled === false ? "Modo guiado · sin consumo de Gemini ni Tavily"
+    : !value.model ? "Modo guiado · Gemini pendiente"
     : value.search ? "Gemini y búsqueda configurados" : "Gemini configurado · búsqueda pendiente";
   controls();
 }).catch(() => { $("connection").textContent = "Servidor local no disponible"; });

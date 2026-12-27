@@ -25,10 +25,12 @@ function nextTripStep(state, connection, hasAcceptance, hasServiceQuestions) {
     if (connection.model) {
       return {stage: 3, action: "propose", text: state.research
         ? "Ya tengo la investigación. Puedo usarla para comparar hasta tres rutas."
-        : "Puedo preparar propuestas preliminares. Para buscar fuentes falta la clave de Tavily: ejecuta python3 app.py --configurar.",
+        : "Puedo preparar propuestas preliminares. Para buscar fuentes falta la clave de Tavily: ejecuta python3 app.py --configurar --con-busqueda.",
       label: "Proponer ruta"};
     }
-    return {stage: 3, action: "manual", text: "La ficha está lista. Para que busque por ti faltan las claves gratuitas: detén el servidor con Ctrl+C y ejecuta python3 app.py --configurar. Mientras tanto puedes escribir tu propia ruta.", label: "Escribir ruta"};
+    return {stage: 3, action: "manual", text: connection.enabled === false
+      ? "La ficha está lista. La búsqueda automática está desactivada para no gastar cuota. Puedes escribir tu propia ruta."
+      : "La ficha está lista. Para que busque por ti faltan las claves gratuitas: detén el servidor con Ctrl+C y ejecuta python3 app.py --configurar --con-busqueda. Mientras tanto puedes escribir tu propia ruta.", label: "Escribir ruta"};
   }
   if (!hasAcceptance) return {stage: 4, action: "review", text: "Revisa el ritmo, las noches y el presupuesto. Puedes pedir cambios o aceptar esta versión cuando estés conforme.", label: "Revisar ruta"};
   if (state.services) return {stage: 6, action: "summary", text: "La comparación está lista. Puedes reunir la ruta, las opciones y las comprobaciones pendientes en un resumen.", label: "Ver resumen"};
