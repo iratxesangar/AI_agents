@@ -3,7 +3,7 @@ import json
 import re
 from datetime import date
 
-from evidence import citations, warning
+from evidence import citations, dropped_names, usable, warning
 
 PROMPT = """
 Eres RevisaViajes. Devuelve JSON con rutas (de una a tres), recomendada (número
@@ -80,8 +80,16 @@ def support_for(sheet, research, comment):
     items = research.get("sources") if isinstance(research, dict) else None
     texts = [f"{item.get('title', '')} {item.get('excerpt', '')}"
              for item in (items[:60] if isinstance(items, list) else [])
-             if isinstance(item, dict) and not item.get("platform")]
+             if isinstance(item, dict) and usable(item)]
     return [*texts, *(str(value) for value in sheet.values()), comment]
+
+
+def confirmed_names(research, decisions):
+    """Lugares de la investigación y nombres propios compuestos que la persona dejó escritos."""
+    report = str(research.get("text", "")) if isinstance(research, dict) else ""
+    written = " ".join(str(value) for value in decisions.values()) if isinstance(decisions, dict) else ""
+    proper = r"[A-ZÁÉÍÓÚÑ]\w+(?:\s+(?:(?:de|del|la|las|los|el)\s+)*[A-ZÁÉÍÓÚÑ]\w+)+"
+    return re.findall(r"^• (.+?) · ", report, re.M) + re.findall(proper, written)
 
 
 def checked_route(raw, days, nights, support=(), source_count=0):
@@ -187,6 +195,13 @@ def propose(sheet, research, generate, current="", comment="", decisions=None):
                 routes[0]["review_again"] = [
                     key for key in allowed if not isinstance(affected, list) or key in affected
                 ]
+                if isinstance(decisions, dict) and decisions.get("imprescindibles"):
+                    lost = dropped_names(confirmed_names(research, decisions), current, routes[0]["text"], comment)
+                    if lost:
+                        intro += ("\nAviso: ya no aparece en la ruta: " + ", ".join(lost) +
+                                  ". Habías confirmado las actividades anteriores. Revísalo antes de elegirla.")
+                        if "imprescindibles" not in routes[0]["review_again"]:
+                            routes[0]["review_again"].append("imprescindibles")
             intro += warning(intro, support)
             return {"text": intro + "\nElige una ruta o indica qué quieres cambiar.",
                     "routes": routes, "recommended": recommended, "sources": evidence["fuentes"]}

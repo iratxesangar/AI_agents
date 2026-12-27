@@ -4,7 +4,7 @@ import unicodedata
 from datetime import date
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-from evidence import citations, mentions, unsupported
+from evidence import citations, discrepancies, mentions, suspicious, unsupported, usable
 
 MAX_CYCLES = 4
 TRACKING_KEYS = {"fbclid", "gclid", "igsh", "ttclid"}
@@ -63,10 +63,10 @@ def merge_options(options, candidates, sources, destination=""):
             if (len(quote) >= 8 and quote in excerpt and mentions(clean["ubicacion"], quote, destination)
                     and mentions(clean["nombre"], about, destination)):
                 location_refs.add(source_id)
-        if not any(not sources[i - 1]["platform"] for i in location_refs):
+        if not any(usable(sources[i - 1]) for i in location_refs):
             continue
         support = [f"{sources[i - 1]['title']} {sources[i - 1]['excerpt']}" for i in refs
-                   if not sources[i - 1]["platform"]]
+                   if usable(sources[i - 1])]
         rejected = {field for field in fields[:-1]
                     if unsupported(clean[field], support) or not citations(clean[field]) <= set(refs)}
         if rejected & {"nombre", "ubicacion"}:
@@ -160,6 +160,9 @@ def investigate(sheet, search, assess, today=None):
         ", ".join(social) + ". Solo se recuperaron fragmentos del buscador; no se reprodujeron vídeos ni se abrieron publicaciones."
         if social else "La búsqueda no devolvió fragmentos accesibles de Instagram o TikTok."
     ))
+    doubtful = [f"[{i}]" for i, source in enumerate(sources, 1) if suspicious(source)]
+    if doubtful:
+        report.append("Fuentes que intentan dar órdenes al asistente, no usadas como respaldo: " + ", ".join(doubtful) + ".")
     previous = None
     for option in sorted(options.values(), key=lambda item: (item["zona"], item["interes"], item["nombre"])):
         heading = (option["zona"] or "Zona por precisar", option["interes"] or "Interés general")
@@ -172,6 +175,10 @@ def investigate(sheet, search, assess, today=None):
             option["operativa"] or "Horarios, precios, duración y requisitos pendientes de comprobar.",
             "Fuentes: " + ", ".join(f"[{i}]" for i in option["fuentes"]),
         ])
+        report.extend(discrepancies(option["nombre"], sources))
+        if len({urlsplit(sources[i - 1]["url"]).hostname for i in option["fuentes"]
+                if usable(sources[i - 1])}) == 1:
+            report.append("Respaldo: una sola web. Contrástalo antes de decidir.")
         if option["pendientes"]:
             report.append("Pendiente: " + option["pendientes"])
     if not options:

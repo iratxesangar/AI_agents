@@ -6,6 +6,7 @@ from datetime import date
 from decimal import Decimal
 from urllib.parse import urlsplit
 
+from evidence import suspicious
 from research import canonical_url
 from routes import requested_totals
 
@@ -184,6 +185,8 @@ def compare(sheet, route, extra, search, generate):
         if not isinstance(name, str) or type(ref) is not int or not 1 <= ref <= len(sources):
             continue
         source = sources[ref - 1]
+        if suspicious(source):
+            continue
         if not name.strip() or not any(name.strip().casefold() in str(source.get(key, "")).casefold()
                                        for key in ("title", "excerpt", "url")):
             continue

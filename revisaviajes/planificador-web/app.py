@@ -25,6 +25,10 @@ FIELDS = ("destino", "fechas", "origen", "viajeros", "presupuesto", "preferencia
 ACTIONS = {"investigar", "proponer", "ajustar", "servicios"}
 DEFAULT_MODEL = "gemini-3.5-flash-lite"
 ATTEMPTS = 3
+# Solo --con-busqueda permite llamar a los proveedores y gastar cuota.
+providers_enabled = False
+DISABLED = ("Las consultas a Gemini y Tavily están desactivadas para no gastar cuota. "
+            "Para activarlas, detén el servidor y ejecuta python3 app.py --con-busqueda.")
 MAX_WAIT = 60
 
 def env_entry(line):
@@ -64,7 +68,7 @@ def retry_delay(exc, body, attempt):
 def error_message(code, raw, provider):
     if code in (401, 403) or "API_KEY_INVALID" in raw:
         return (f"{provider} no acepta la clave. Cópiala de nuevo con "
-                "python3 app.py --configurar.")
+                "python3 app.py --configurar --con-busqueda.")
     if code == 404 and provider == "Gemini":
         return f"Gemini no ofrece ese modelo a tu cuenta. Prueba GEMINI_MODEL={DEFAULT_MODEL} en el archivo .env."
     if code in (432, 433):
@@ -78,6 +82,8 @@ def error_message(code, raw, provider):
     return f"{provider} rechazó la consulta con error {code}."
 
 def post(url, payload, headers, provider, timeout=45):
+    if not providers_enabled:
+        raise ValueError(DISABLED)
     req = Request(url, json.dumps(payload).encode(), {
         "Content-Type": "application/json", **headers,
     })
@@ -185,10 +191,12 @@ def handle(data, today=None):
             return {"missing": needed}
     if action == "ajustar" and (not route or not note):
         raise ValueError("Guarda la ruta y escribe qué quieres cambiar.")
+    if not providers_enabled:
+        raise ValueError(DISABLED)
     if not config("GEMINI_API_KEY"):
-        raise ValueError("Falta la clave de Gemini. Detén el servidor y ejecuta python3 app.py --configurar.")
+        raise ValueError("Falta la clave de Gemini. Detén el servidor y ejecuta python3 app.py --configurar --con-busqueda.")
     if action in ("investigar", "servicios") and not config("TAVILY_API_KEY"):
-        raise ValueError("Falta la clave de Tavily. Detén el servidor y ejecuta python3 app.py --configurar.")
+        raise ValueError("Falta la clave de Tavily. Detén el servidor y ejecuta python3 app.py --configurar --con-busqueda.")
     if action == "investigar":
         return investigate(sheet, search, assess_research, today)
     if action in ("proponer", "ajustar"):
@@ -219,8 +227,9 @@ class Handler(BaseHTTPRequestHandler):
         if not self.local_host():
             return self.send_json(403, {"error": "Abre la dirección local indicada."})
         if self.path == "/api/status":
-            return self.send_json(200, {"model": bool(config("GEMINI_API_KEY")),
-                                        "search": bool(config("TAVILY_API_KEY"))})
+            return self.send_json(200, {"model": providers_enabled and bool(config("GEMINI_API_KEY")),
+                                        "search": providers_enabled and bool(config("TAVILY_API_KEY")),
+                                        "enabled": providers_enabled})
         files = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
                  "/style.css": ("style.css", "text/css"),
                  "/workflow.js": ("workflow.js", "text/javascript")}
@@ -247,6 +256,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(400, {"error": str(exc)})
 
 def main(args):
+    global providers_enabled
+    providers_enabled = "--con-busqueda" in args
     if "--configurar" in args or "--comprobar" in args:
         import configurar
         correct = configurar.configure() if "--configurar" in args else configurar.check()
@@ -263,6 +274,8 @@ def main(args):
     with server:
         url = f"http://127.0.0.1:{server.server_port}"
         print(f"RevisaViajes: {url} · Ctrl+C para cerrar", flush=True)
+        print("Consultas a Gemini y Tavily: " + ("activadas, gastan cuota." if providers_enabled
+              else "desactivadas. Se activan con --con-busqueda."), flush=True)
         if "--no-browser" not in args:
             webbrowser.open(url)
         try:

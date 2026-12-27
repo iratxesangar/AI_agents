@@ -62,7 +62,7 @@ def ejecutar_paso(paso, investigacion, proveedores):
     data = {"action": paso.accion, "sheet": paso.ficha, "route": paso.ruta, "note": paso.nota,
             "decisions": paso.decisiones, "research": investigacion}
     env = {"GEMINI_API_KEY": "simulada", "TAVILY_API_KEY": "simulada", "GEMINI_MODEL": app.DEFAULT_MODEL}
-    with patch.object(app, "urlopen", proveedores.urlopen), patch.object(app.time, "sleep"), \
+    with patch.object(app, "providers_enabled", True), patch.object(app, "urlopen", proveedores.urlopen), patch.object(app.time, "sleep"), \
             patch.dict(os.environ, env):
         try:
             return app.handle(data, today=HOY), ""
