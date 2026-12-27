@@ -1,18 +1,21 @@
 ---
-document_id: runbooks/freshness_incident.md
 title: Runbook de incumplimientos de frescura
+source_type: runbook
 dataset: all
+domain: all
 environment: production
+incident_type: freshness
+version: 3.0.0
+last_reviewed: 2026-11-14
 status: active
 trusted: true
-version: 3
-last_reviewed: 2026-11-14
+procedure: freshness_incident
 ---
 
 # P1 Escalation
 
-Cuando un dataset gold crítico para checkout supera tres veces su SLA de
-frescura en producción, se clasifica como P1. Se debe abrir un borrador de
+Cuando un dataset gold crítico para checkout alcanza o supera tres veces su SLA
+de frescura en producción, se clasifica como P1. Se debe abrir un borrador de
 incidente P1 y avisar al on-call de Payments Data. La activación o publicación
 del incidente requiere aprobación humana.
 
