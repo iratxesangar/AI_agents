@@ -76,21 +76,29 @@ def merge_options(options, candidates, sources):
 def investigate(sheet, search, assess):
     base = " ".join(sheet.get(key, "") for key in ("destino", "fechas", "preferencias"))[:210]
     queries = [
-        f"{base} turismo oficial lugares horarios tarifas",
-        f"{base} guía de viajes blog itinerario",
-        f"{base} portal local especializado actividades",
-        f"{base} lugares experiencias (site:instagram.com OR site:tiktok.com)",
+        (f"{base} turismo oficial lugares horarios tarifas", ()),
+        (f"{base} guía de viajes blog itinerario", ()),
+        (f"{base} portal local especializado actividades", ()),
+        (f"{base} lugares experiencias", tuple(LOCAL_DOMAINS)),
     ]
     sources = []
     seen = set()
     options = {}
     gaps = []
     history = []
+    failures = []
     dry = 0
     reason = "Límite de cuatro ciclos para moderar el uso de la cuota"
     for cycle in range(1, MAX_CYCLES + 1):
-        for query in queries:
-            for item in search(query):
+        for query, domains in queries:
+            try:
+                found = search(query, domains)
+            except ValueError as exc:
+                if not sources:
+                    raise
+                failures.append(str(exc))
+                continue
+            for item in found:
                 key = canonical_url(item["url"])
                 if key in seen:
                     continue
@@ -98,7 +106,13 @@ def investigate(sheet, search, assess):
                 sources.append({**item, "platform": social_platform(item["url"]),
                                 "consulted": date.today().isoformat()})
         if sources:
-            assessment = assess(sheet, list(options.values()), sources, gaps)
+            try:
+                assessment = assess(sheet, list(options.values()), sources, gaps)
+            except ValueError as exc:
+                if not options:
+                    raise
+                reason = f"La investigación se interrumpió y se conserva lo encontrado. {str(exc).rstrip('.')}"
+                break
             candidates = assessment.get("opciones", [])
             count = merge_options(options, candidates if isinstance(candidates, list) else [], sources)
             raw_gaps = assessment.get("lagunas", [])
@@ -115,13 +129,13 @@ def investigate(sheet, search, assess):
         if dry >= 2:
             reason = "Dos ciclos consecutivos sin opciones nuevas respaldadas"
             break
-        queries = [f"{base} {query}" for query in next_queries] or [
-            f"{base} {['agenda cultural asociaciones locales', 'guía regional senderos barrios', 'itinerario alternativo municipios cercanos'][min(cycle - 1, 2)]}"
+        queries = [(f"{base} {query}", ()) for query in next_queries] or [
+            (f"{base} {['agenda cultural asociaciones locales', 'guía regional senderos barrios', 'itinerario alternativo municipios cercanos'][min(cycle - 1, 2)]}", ())
         ]
-        if cycle == 1 and not any(source["platform"] for source in sources):
-            queries += [f"{base} experiencias site:instagram.com", f"{base} experiencias site:tiktok.com"]
 
     report = [f"Consulta: {date.today().isoformat()}", *history, f"Fin de la búsqueda: {reason}."]
+    if failures:
+        report.append(f"Consultas sin respuesta: {len(failures)}. " + " ".join(dict.fromkeys(failures)))
     social = sorted({source["platform"] for source in sources if source["platform"]})
     report.append("Redes sociales: " + (
         ", ".join(social) + ". Solo se recuperaron fragmentos del buscador; no se reprodujeron vídeos ni se abrieron publicaciones."

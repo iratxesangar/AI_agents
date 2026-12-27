@@ -9,9 +9,15 @@ Completa la ficha, escribe un itinerario, guárdalo como versión y acéptalo de
 ## Planificación automática
 
 1. En [Google AI Studio](https://aistudio.google.com/api-keys), crea una clave de un proyecto en el nivel gratuito, sin cuenta de facturación vinculada.
-2. Pon la clave en un archivo de texto llamado `.env` junto a `app.py`. Usa `configuracion.example` como plantilla. El valor de `GEMINI_MODEL` puede cambiar si tu proyecto ofrece otro modelo gratuito.
-3. Para investigar la web y comparar servicios, crea además una clave en [Tavily](https://app.tavily.com/) con el plan Researcher y Pay As You Go desactivado. Añade `TAVILY_API_KEY` al mismo archivo.
-4. Recarga la web y prueba **Proponer ruta** con un viaje ficticio. Si Gemini genera una propuesta, revísala y guárdala. Acepta la versión para habilitar la búsqueda de servicios si también has configurado Tavily.
+2. En [Tavily](https://app.tavily.com/), crea otra clave con el plan gratuito (1.000 créditos al mes, sin tarjeta) y Pay As You Go desactivado.
+3. Detén el servidor si está abierto y ejecuta `python3 app.py --configurar`. Pega cada clave cuando la pida. No se muestran en pantalla y se guardan solo en el archivo `.env` de esta carpeta, que Git ignora. Después se comprueba cada proveedor y, si todo responde, se abre la web.
+4. Prueba **Investigar destino** con un viaje ficticio.
+
+Para repetir la comprobación, usa `python3 app.py --comprobar`. Indica qué proveedor falla y por qué. Cada comprobación gasta un crédito gratuito de Tavily. También puedes crear `.env` a mano a partir de `configuracion.example`.
+
+El modelo predeterminado es `gemini-3.5-flash-lite`, gratuito según la [página de precios](https://ai.google.dev/gemini-api/docs/pricing) consultada el 27/12/2026. Puedes cambiarlo con `GEMINI_MODEL`. Una investigación usa entre 5 y 13 créditos de Tavily y la comparación de servicios, hasta 12.
+
+En el nivel gratuito, Google puede usar el contenido enviado para mejorar sus productos, así que no introduzcas datos de clientes. Sus [condiciones](https://ai.google.dev/gemini-api/terms) exigen el nivel de pago para ofrecer una aplicación a usuarios del Espacio Económico Europeo. Tenlo en cuenta antes de publicar esta web para otras personas.
 
 El modo guiado funciona sin internet. Los proveedores son opcionales y sus cuotas dependen de la cuenta. La aplicación no cambia planes ni llama a otro proveedor cuando falla una consulta. Gemini recibe los datos del viaje incluidos en su solicitud y Tavily recibe consultas de búsqueda. Evita introducir datos personales o de reservas en la planificación. Las fuentes son extractos públicos consultados y pueden quedar desactualizadas. La búsqueda no da acceso a inventario privado ni realiza reservas.
 
