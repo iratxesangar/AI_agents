@@ -93,12 +93,17 @@ def test_validation_rejects_a_citation_not_returned_by_retrieval():
 def test_agent_abstains_when_runbook_evidence_is_missing(tmp_path):
     knowledge_dir = tmp_path / "knowledge"
     knowledge_dir.mkdir()
-    (knowledge_dir / "catalog.md").write_text(
+    (knowledge_dir / "catalog").mkdir()
+    (knowledge_dir / "catalog" / "orders_daily.md").write_text(
         """---
-document_id: catalog/orders_daily.md
 title: Catálogo reducido
+source_type: catalog
 dataset: orders_daily
+domain: commerce
 environment: production
+incident_type: all
+version: 1.0.0
+last_reviewed: 2026-11-01
 status: active
 trusted: true
 ---
@@ -119,3 +124,9 @@ orders_daily es gold y crítico para checkout.
     assert result.status == "insufficient_evidence"
     assert result.findings == []
     assert any("Faltan fuentes documentales" in item for item in result.unknowns)
+
+
+def test_alert_without_timezone_is_read_as_utc(tmp_path):
+    alert = {**REFERENCE_ALERT, "timestamp": "2026-11-06T08:00:00"}
+
+    assert run_investigation(alert, trace_dir=tmp_path).status == "grounded_answer"

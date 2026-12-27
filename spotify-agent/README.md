@@ -10,6 +10,7 @@ errores del conector de ChatGPT. Solo contiene código y ejemplos sintéticos.
 | Recomendador TypeScript | [lab/app/spotify-engine.ts](lab/app/spotify-engine.ts) | Filtros, afinidad, descubrimiento, diversidad, déficit explícito y diez casos de referencia |
 | Kit Python original | [lab/starter/spotify-agent/](lab/starter/spotify-agent/) | Recolector OAuth de solo lectura y recomendador determinista con pruebas sin cuenta |
 | Encargo educativo original | [lab/app/spotify-guide.ts](lab/app/spotify-guide.ts) | Contrato y pruebas de cada fase; copia un encargo de lectura para el chat conectado |
+| Entrega diaria en Mac | [DAILY.md](DAILY.md) | Añade cada día hasta 5 canciones a cada lista elegida, con registro y comprobación |
 | Generación inicial | [prompts/initial-playlists.md](prompts/initial-playlists.md) | Procedimiento para crear listas privadas únicamente cuando la persona lo solicite |
 | Recomendaciones por entrega | [prompts/daily-recommendations.md](prompts/daily-recommendations.md) | Plantilla de las instrucciones existentes para cinco destinos, hasta 5 canciones por lista y 25 en total |
 | Recuperación | [spotify_agent/recovery.py](spotify_agent/recovery.py) | Clasificación de errores MCP/gateway, reconexión y bloqueo de escrituras inciertas |
@@ -85,13 +86,15 @@ escritura; el resumen final necesita además la verificación posterior de conte
 
 El laboratorio y el kit son código recuperado y ejecutable para desarrollo. El
 ranking determinista no interpreta el contexto libre mediante un LLM: devuelve
-`contextApplied: false`. El OAuth del kit no se ha validado con una cuenta real.
+`contextApplied: false`. El acceso del kit se prueba en CI con un Spotify simulado.
+El 27/12/2026 `collect.py --setup` y `--check` funcionaron en un Mac con una cuenta real:
+las tres lecturas respondieron. La renovación de la sesión y las capturas siguen sin
+probarse con una cuenta real.
 
-La generación operativa usa las herramientas nativas en ChatGPT y se conserva aquí
-como plantilla. Todavía no hay un proceso autónomo que importe esas herramientas
-en Python, ejecute esa plantilla o conecte `WriteGate` con el Site publicado. El
-registro diario de incorporaciones y avisos del ejecutor tampoco está implementado
-como servicio persistente; la persistencia D1 del laboratorio sí está incluida.
+La [entrega diaria](DAILY.md) es un proceso autónomo para Mac: usa la API de Spotify,
+`WriteGate` y un registro diario propio. Está probada con un Spotify simulado y falta
+validarla con una cuenta real. La plantilla de `prompts/` es un flujo aparte para las
+herramientas nativas de ChatGPT. No deben escribir los dos en las mismas listas.
 
 Esta PR no despliega un Site, no reconecta Spotify, no ejecuta recomendaciones
 reales ni modifica tareas. La copia del laboratorio no incluye la identidad del

@@ -1,5 +1,8 @@
 # Contrato del agente musical
 
+Estas reglas describen el flujo con herramientas nativas. La entrega diaria en Mac aplica
+los mismos límites con la API de Spotify; sus reglas y pruebas están en [DAILY.md](DAILY.md).
+
 Reglas genéricas del ejecutor. La configuración privada determina los estilos y
 destinos concretos; ningún ejemplo de este repositorio es una playlist real.
 
