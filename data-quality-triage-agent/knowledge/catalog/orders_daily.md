@@ -1,12 +1,14 @@
 ---
-document_id: catalog/orders_daily.md
 title: Catálogo de orders_daily
+source_type: catalog
 dataset: orders_daily
+domain: commerce
 environment: production
+incident_type: all
+version: 2.0.0
+last_reviewed: 2026-11-14
 status: active
 trusted: true
-version: 2
-last_reviewed: 2026-11-14
 ---
 
 # Criticality

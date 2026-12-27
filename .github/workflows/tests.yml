@@ -88,3 +88,5 @@ jobs:
         working-directory: data-quality-triage-agent
       - run: python -m evals.run_investigation_evals
         working-directory: data-quality-triage-agent
+      - run: python -m evals.run_retrieval_evals
+        working-directory: data-quality-triage-agent

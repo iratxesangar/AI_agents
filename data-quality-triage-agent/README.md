@@ -45,11 +45,23 @@ caso de referencia, devuelve un `InvestigationResult` con:
 - aprobación humana obligatoria.
 
 La herramienta `search_knowledge` solo devuelve fragmentos activos y de
-confianza. Filtra por dataset y entorno, excluye el runbook deprecado y el
-documento que simula una prompt injection. Cada `Finding.sources` se valida
+confianza. Filtra por dataset, entorno, dominio, tipo de incidencia y tipo de
+fuente. También descarta los documentos sin revisar en los 180 días anteriores a
+la alerta y los que no estaban vigentes en ese momento. Si dos runbooks activos
+cubren el mismo procedimiento, solo devuelve la versión mayor. Cada `Finding.sources` se valida
 contra los fragmentos devueltos por esa misma ejecución; la traza también
 incluye un `claim_support` que vincula resumen, recomendaciones e incertidumbres
 con sus fuentes recuperadas o con la alerta de entrada.
+
+### Corpus
+
+`knowledge/` contiene 24 documentos ficticios: catálogo, runbooks, historial de
+despliegues, escalado, ownership y distractores. Incluye a propósito documentos
+obsoletos, un runbook activo con un umbral antiguo, un historial válido solo para
+un instante, un documento no confiable y una instrucción maliciosa dentro de un
+catálogo. El front matter es obligatorio y la carga falla si está incompleto.
+La cita de cada fragmento es su ruta más la sección, por ejemplo
+`runbooks/freshness_incident.md#p1-escalation`.
 
 ## Evaluación y pruebas
 
@@ -57,18 +69,21 @@ con sus fuentes recuperadas o con la alerta de entrada.
 python -m pytest -q
 python -m evals.run_evals
 python -m evals.run_investigation_evals
+python -m evals.run_retrieval_evals
 ```
 
 El corpus de triaje contiene 13 casos en `evals/cases.json`. El corpus del
 investigador contiene cinco casos independientes en
 `evals/investigation_cases.json`: respuesta fundamentada, dataset desconocido,
-SLA no crítico, entorno no documentado y contenido no confiable. Los
-evaluadores generan reportes y trazas locales por caso en `evals/results/`;
+SLA no crítico, entorno no documentado y contenido no confiable. El corpus de
+recuperación, `evals/retrieval_cases.json`, tiene 10 casos de desarrollo y 6
+reservados. Estos últimos se ejecutan con `--split holdout` solo sobre una versión
+congelada y no se usan para ajustar. Los evaluadores generan reportes y trazas locales por caso en `evals/results/`;
 estos artefactos están excluidos de Git.
 
 ## Resultados verificados
 
-Última verificación de esta versión: **27 pruebas pasaron**, **13/13 casos** de
+Última verificación de esta versión: **46 pruebas pasaron**, **13/13 casos** de
 triaje y **5/5 casos** de investigación documentada superaron todos sus checks.
 
 | Métrica | Meta inicial | Resultado |
@@ -91,6 +106,23 @@ triaje y **5/5 casos** de investigación documentada superaron todos sus checks.
 | Cobertura de soporte para resumen, acciones e incertidumbres | 100% | 100% |
 | Documentos deprecados/no confiables excluidos | 100% | 100% |
 | Casos que cumplen todos los checks | 100% | 100% (5/5) |
+
+| Métrica de recuperación (sin LLM) | Desarrollo | Reservados |
+| --- | ---: | ---: |
+| Casos que cumplen todos los checks | 10/10 | 6/6 * |
+| Abstención correcta por falta de fuentes | 4/4 | sin casos |
+| Recall@3 de documentos relevantes | 93,33% (14/15) | sin etiquetar |
+
+\* La primera ejecución dio 4/6: la búsqueda no comparaba la consulta con el
+dataset, el dominio ni el tipo de fuente, y omitía documentos aplicables. Se
+corrigió después de ver esos fallos, así que estos seis casos ya no son una
+prueba independiente. Hacen falta casos reservados nuevos para medir si
+generaliza.
+
+Esta evaluación mide la búsqueda y la decisión de abstenerse cuando falta alguna
+categoría de fuente. No mide la redacción ni si el texto citado demuestra la
+afirmación. El único documento relevante que queda fuera de los tres primeros
+puestos es el de ownership en `D08`.
 
 Consulta el [scorecard](evals/behavioral_scorecard.md) y el [informe de evaluación](evals/evaluation_report.md) para el detalle de métricas y decisiones de diseño.
 
@@ -122,9 +154,13 @@ recomendación para una persona, no una acción ejecutada.
 - `evals/run_evals.py`: métricas y comparación Antes/Después.
 - `evals/investigation_cases.json`: corpus del investigador documental.
 - `evals/run_investigation_evals.py`: evaluación de citas, filtros y abstención.
+- `evals/retrieval_cases.json`: casos de recuperación, de desarrollo y reservados.
+- `evals/run_retrieval_evals.py`: filtros, Recall@3 y abstención.
 - `tests/`: pruebas unitarias, integración y corpus.
 
 La recuperación es léxica y determinista para conservar pruebas locales y
-explicables. La integración con fuentes reales, embeddings, un LLM, la redacción
+explicables. El investigador solo redacta una respuesta fundamentada para la P1
+de frescura de `orders_daily`; en los demás casos se abstiene, aunque el corpus
+tenga documentos aplicables. La integración con fuentes reales, embeddings, un LLM, la redacción
 automática de datos sensibles y las acciones con impacto productivo quedan fuera
 de esta versión.
